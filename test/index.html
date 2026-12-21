@@ -224,7 +224,7 @@ function start(boot) {
   var sc = document.createElement('script'); sc.textContent = document.getElementById('main').textContent; document.body.appendChild(sc);
 }
 (function load(n) {
-  call('boot', [/[?&]debug=1/.test(location.search)]).then(start, function () {
+  call('boot', [location.origin + location.pathname]).then(start, function () {
     if (n < 2) return setTimeout(function () { load(n + 1); }, 1500);
     document.getElementById('boot').textContent = '연결하지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.';
   });
@@ -562,39 +562,9 @@ function start(boot) {
   $('dClose').addEventListener('click', function () { $('dask').hidden = true; });
   $('dask').querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); openDraft(); });
   // 저장하지 않은 내용이 있을 때 창을 닫으면 브라우저가 한 번 물어봄
-  // 안드로이드 크롬: 화면 크기가 바뀐 뒤(글자판, 날짜 선택 창, 구글 안내 띠 닫기) 스크롤이 멈추는 문제를 피하려고 스크롤을 다시 잡음
-  var fixes = 0;
-  function rescroll() {
-    var de = document.documentElement, y = window.scrollY;
-    de.style.overflow = 'hidden'; void de.offsetHeight;
-    requestAnimationFrame(function () { de.style.overflow = ''; void de.offsetHeight; window.scrollTo(0, y); fixes++; });
-  }
-  var rsTimer;
-  function rescrollSoon() { clearTimeout(rsTimer); rsTimer = setTimeout(rescroll, 250); }
-  window.addEventListener('resize', rescrollSoon);
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', rescrollSoon);
   // 날짜·목록은 고른 뒤 선택 상태를 풀어 줌. 선택된 채로 남으면 그 칸 위에서 시작한 밀기가 스크롤되지 않음
-  document.addEventListener('change', function (e) { var t = e.target; if (t.type === 'datetime-local' || t.tagName === 'SELECT') { setTimeout(function () { if (document.activeElement === t) t.blur(); }, 0); rescrollSoon(); } });
-  document.addEventListener('focusout', rescrollSoon);
+  document.addEventListener('change', function (e) { var t = e.target; if (t.type === 'datetime-local' || t.tagName === 'SELECT') { setTimeout(function () { if (document.activeElement === t) t.blur(); }, 0); } });
 
-  // 진단 표시 (주소 끝에 ?debug=1). 휴대폰 스크롤 문제를 찾을 때만 씀
-  if (BOOT.debug) (function () {
-    var box = document.createElement('div'), cancels = 0, sizes = 0, moves = 0, y0 = 0, scrolls = 0, prevented = 0, last = '', log = [];
-    box.style.cssText = 'position:fixed;right:4px;top:140px;z-index:99;background:#000d;color:#fff;font:11px/1.35 monospace;padding:4px 6px;border-radius:4px;pointer-events:none;max-width:96%;white-space:pre-wrap';
-    document.body.appendChild(box);
-    var de = document.documentElement, vv = window.visualViewport;
-    function show() {
-      box.textContent = '화면 ' + innerWidth + 'x' + innerHeight + (vv ? ' 확대 ' + vv.scale.toFixed(2) : '') + '\n문서 ' + de.scrollWidth + 'x' + de.scrollHeight + ' 위치 ' + Math.round(scrollY) + ',' + Math.round(scrollX) +
-        '\n터치 ' + last + ' 이동 ' + moves + '회 스크롤 ' + scrolls + '회 막힘 ' + prevented + ' 취소 ' + cancels + '\n크기변경 ' + sizes + '회 재설정 ' + fixes + '회' + (log.length ? '\n최근: ' + log.join(' / ') : '') + '\n글자 ' + getComputedStyle(document.body).fontSize + ' v' + BOOT.version;
-    }
-    addEventListener('touchstart', function (e) { var x = e.target; var a = document.activeElement, p0 = e.touches[0]; last = (x.tagName || '') + (x.name ? '[' + x.name + ']' : '') + (x.id ? '#' + x.id : '') + ' @' + Math.round(p0.clientX) + ',' + Math.round(p0.clientY) + ' 선택:' + (a && a !== document.body ? a.tagName + (a.name ? '[' + a.name + ']' : '') : '없음'); moves = 0; scrolls = 0; prevented = 0; y0 = scrollY; show(); }, { passive: true, capture: true });
-    addEventListener('touchmove', function (e) { moves++; if (e.defaultPrevented) prevented++; show(); }, { passive: true });
-    addEventListener('touchend', function () { var d = Math.round(scrollY - y0); last += ' → ' + d + 'px'; log.unshift(moves + '번 밀어 ' + d + 'px'); log = log.slice(0, 3); show(); }, { passive: true });
-    addEventListener('scroll', function () { scrolls++; show(); }, { passive: true });
-    addEventListener('touchcancel', function () { cancels++; log.unshift(moves + '번 밀다 취소'); log = log.slice(0, 3); show(); }, { passive: true });
-    addEventListener('resize', function () { sizes++; show(); }); setInterval(show, 1000); if (vv) vv.addEventListener('resize', show);
-    show();
-  })();
   window.addEventListener('beforeunload', function (e) { if (changed && !number) { e.preventDefault(); e.returnValue = ''; } });
   $('print').addEventListener('click', function () { window.print(); });
   $('again').addEventListener('click', reset);
