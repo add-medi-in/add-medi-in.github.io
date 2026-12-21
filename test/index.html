@@ -75,6 +75,8 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
 .as select{padding:2px 0;min-width:0}
 .as select:last-of-type{width:14mm;flex:none}
 .bad-cell{box-shadow:inset 0 0 0 2px var(--err)}
+#form tr.hint td{background:#fff8e6;font-size:13.5px;line-height:1.55;color:#4a3d1a}
+#code .snap{display:block;margin-top:6px;font-size:14px;letter-spacing:0;color:var(--err)}
 .txt{display:none;white-space:pre-wrap;overflow-wrap:anywhere}
 .note{font-style:italic;color:var(--hint);font-size:.85em;font-weight:400}
 .foot{text-align:right;margin:.6mm 0 0}
@@ -120,6 +122,7 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
 }
 @page{size:A4 portrait;margin:10mm}
 @media print{
+  #form tr.hint{display:none}
   body{background:#fff}
   #bar,#open,#code,#dbox,.gate,.ver{display:none!important}
   #paper{width:190mm;margin:0;padding:0;box-shadow:none}
@@ -183,7 +186,7 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
   <button type="button" id="fix"></button>
 </div></div>
 
-<p id="code" role="status" hidden>접수번호 <b id="codeOf"></b> 수정번호 <b id="codeNo"></b><br>내용을 고칠 때 두 번호가 모두 필요하니 지금 적어 두세요. 수정번호는 다른 사람에게 알려 주지 마세요. 출력물에는 접수번호만 나옵니다.</p>
+<p id="code" role="status" hidden>접수번호 <b id="codeOf"></b> 수정번호 <b id="codeNo"></b><br>내용을 고칠 때 두 번호가 모두 필요하니 지금 적어 두세요. 수정번호는 다른 사람에게 알려 주지 마세요. 출력물에는 접수번호만 나옵니다.<b class="snap">이 화면을 휴대폰으로 사진 찍어 두면 편합니다.</b></p>
 
 <p id="dbox" role="status" hidden>임시번호 <b id="dNum"></b> <span id="dAt"></span><br><strong>아직 제출되지 않았습니다.</strong> 이어서 쓰려면 임시번호가 필요하니 적어 두세요. <span id="dDays"></span>일이 지나면 지워집니다.<br>적신호사건은 24시간, <span class="t5">위해사건</span>은 5일 이내에 제출해야 합니다.</p>
 
@@ -296,6 +299,24 @@ function start(boot) {
     '<tr><th colspan="3">개선활동 <br>상세 내용</th><td colspan="17">' + a('planDetail', 500, '개선활동 내용을 간결하게 작성해 주세요.') + '</td></tr>' +
     '<tr><th colspan="3">보고일시</th><td colspan="6">' + dt('reportAt') + '</td><th colspan="2">보고부서</th><td colspan="3">' + sel('dept', BOOT.depts.concat('익명부서'), '부서 선택') + '</td><th colspan="2">작성자</th><td class="sg" id="wr" colspan="4"><span class="later">출력 후 기재</span><span class="sgn">( 서 명 )</span><b class="anw">익명</b></td></tr>';
 
+  // 사고 등급 줄: 휴대폰에서는 맨 위로 올림(출력·PC는 서식 순서 그대로). 등급 고르기 예시는 화면에만 보임
+  (function () {
+    var head = [].slice.call($('form').rows).filter(function (tr) { return /사고 등급/.test(tr.textContent) && tr.querySelector('th[colspan="17"]'); })[0];
+    var last = els('level').filter(function (e) { return e.value === 'Level 5'; })[0].closest('tr');
+    var rows = [head], tr = head;
+    while (tr !== last) { tr = tr.nextElementSibling; rows.push(tr); }
+    var back = last.nextElementSibling, hint = document.createElement('tr');
+    hint.className = 'hint';
+    hint.innerHTML = '<td colspan="20"><b>고르기 어려우면</b> · 환자에게 닿기 전에 막았다 → <b>근접오류</b> (예: 투약 전에 다른 환자의 약임을 발견)<br>· 사고가 났지만 해가 없다 → <b>' + (NOH ? '무해사건' : '위해사건') + ' Level 1</b> · 해가 있다 → <b>Level 2~3</b> · 영구 손상·사망 → <b>적신호사건 Level 4~5</b></td>';
+    head.after(hint); rows.splice(1, 0, hint);
+    var mq = window.matchMedia('(max-width:760px)');
+    var place = function () {
+      var tb = head.parentNode, at = mq.matches ? tb.firstElementChild : back;
+      if (mq.matches && at === head) return;
+      rows.forEach(function (r) { tb.insertBefore(r, at); });
+    };
+    place(); if (mq.addEventListener) mq.addEventListener('change', place);
+  })();
   $('fNo').placeholder = '예: ' + (BOOT.prefix || 'PS') + '-' + new Date().getFullYear() + '-0001';
   document.querySelectorAll('.ver').forEach(function (e) {
     e.textContent = '프로그램 버전 ' + BOOT.version;
@@ -482,7 +503,7 @@ function start(boot) {
     if (saving) { msg('임시저장이 끝난 뒤 다시 눌러 주세요.', true); return; }
     var d = read(), miss = check(d);
     mark(miss);
-    if (miss.length) { msg('필수 항목을 입력해 주세요: ' + miss.map(function (n) { return LABEL[n]; }).join(', '), true); return; }
+    if (miss.length) { msg('빈 칸 ' + miss.length + '개: ' + miss.slice(0, 3).map(function (n) { return LABEL[n]; }).join(', ') + (miss.length > 3 ? ' 외 ' + (miss.length - 3) + '개' : '') + '. 빨간 테두리 칸을 채워 주세요.', true); return; }
     var bad = order(d);
     if (bad) { mark(bad[0]); msg(bad[1] + ' 사고, 발견, 담당의 보고, 보고서 작성 순서로 확인해 주세요.', true); return; }
     if (lines(d.content) + lines(d.causeDetail) + lines(d.planDetail) > MAX_LINES) { mark(['content']); msg('출력하면 2장을 넘습니다. 사고내용, 상세 원인, 개선활동의 줄바꿈이나 내용을 줄여 주세요.', true); return; }
