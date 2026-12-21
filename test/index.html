@@ -185,14 +185,14 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
 
 <p id="code" role="status" hidden>접수번호 <b id="codeOf"></b> 수정번호 <b id="codeNo"></b><br>내용을 고칠 때 두 번호가 모두 필요하니 지금 적어 두세요. 수정번호는 다른 사람에게 알려 주지 마세요. 출력물에는 접수번호만 나옵니다.</p>
 
-<p id="dbox" role="status" hidden>임시번호 <b id="dNum"></b> <span id="dAt"></span><br><strong>아직 제출되지 않았습니다.</strong> 이어서 쓰려면 임시번호가 필요하니 적어 두세요. <span id="dDays"></span>일이 지나면 지워집니다.<br>적신호사건은 24시간, 위해사건은 5일 이내에 제출해야 합니다.</p>
+<p id="dbox" role="status" hidden>임시번호 <b id="dNum"></b> <span id="dAt"></span><br><strong>아직 제출되지 않았습니다.</strong> 이어서 쓰려면 임시번호가 필요하니 적어 두세요. <span id="dDays"></span>일이 지나면 지워집니다.<br>적신호사건은 24시간, <span class="t5">위해사건</span>은 5일 이내에 제출해야 합니다.</p>
 
 <main id="paper">
   <div id="test" hidden>시험 운영 중입니다. 실제 환자의 정보를 입력하지 마세요.</div>
   <div id="void" hidden></div>
   <div id="no"><span id="noText"></span><span id="revText"></span></div>
   <table id="top"><colgroup><col style="width:42%"><col style="width:5%"><col><col><col><col></colgroup>
-    <tr><td class="title" rowspan="2">환자안전사고 보고서</td><th class="s" rowspan="2">결<br>재</th><th class="s">부서장</th><th class="s">QPS팀장</th><th class="s">QPS실장</th><th class="s">대표원장</th></tr>
+    <tr><td class="title" rowspan="2">환자안전사고 보고서</td><th class="s" rowspan="2">결<br>재</th><th class="s sg1">부서장</th><th class="s sg1">QPS팀장</th><th class="s sg1">QPS실장</th><th class="s sg1">대표원장</th></tr>
     <tr class="sign"><td></td><td></td><td></td><td></td></tr>
   </table>
   <table id="form"></table>
@@ -235,7 +235,20 @@ function start(boot) {
   var token = '', requestId = newId(), number = '', busy = false, warned = '', auto = {};
   var draft = '', changed = false, saving = false, warnedDraft = '', timer = 0;   // draft: 임시번호, changed: 저장하지 않은 내용이 있음
   var edit = null, last = null;   // edit: 수정 중인 보고서, last: 방금 제출한 보고서
+  // 병원별 서식 (없으면 기본 서식)
+  var F = BOOT.form || {};
+  var OP = F.opt || {}, L2 = F.label || {}, NOH = !!F.noharm, ACT = F.activity !== false, STAFFKEY = F.staffKey || '직원 요인';
+  var pick = function (k, d) { return OP[k] || d; }, minus = function (l, x) { return l.filter(function (v) { return x.indexOf(v) < 0; }); };
+  var KIND = minus(pick('kind', ['투약', '낙상', '환자확인', '의료기기', '시설', '검사', '식사', '상해', '자살·자해', '감염', '화상', '처치', '치료/진료', '간호', '기타']), ['기타']);
+  var CAUSE = minus(pick('cause', ['환자 질환 관련', '직원 요인', '보호자 자리 비움', '시설 환경적 요인', '환자·보호자 요인', '미상', '기타']), ['기타']);
+  var ACTION = minus(pick('action', ['관찰', '단순 드레싱', '추가 검사', '약물치료 변경/추가', '산소 투여', '심폐소생술', '교육', '협진', '전원', '수술', '중환자실 입실', '기타', '미해당']), ['기타', '미해당']);
+  var DOCTOR = minus(pick('doctor', ['보고', '미보고', '미해당']), ['보고']), EXPLAIN = pick('explain', ['설명함', '설명하지 않음']);
+  if (NOH) document.querySelectorAll('.t5').forEach(function (e) { e.textContent = '위해·무해사건'; });
+  if (F.sign) document.querySelectorAll('#top .sg1').forEach(function (e, i) { e.textContent = F.sign[i] || ''; });
   var LABEL = {patientType:'구분',age:'나이',sex:'성별',diagnosis:'진단명',accidentAt:'사고일시',foundAt:'사고 발견일시',place:'사고장소',placeEtc:'사고장소 기타 내용',kind:'사고 종류',kindEtc:'사고 종류 기타 내용',explain:'환자·보호자 설명',level:'사고 등급',content:'사고내용',cause:'원인분석',causeEtc:'원인분석 기타 내용',actionEtc:'중재활동 기타 내용',injury:'손상 부위',causeDetail:'상세 원인',conscious:'의식상태',activity:'활동상태',doctor:'담당의보고',doctorAt:'담당의 보고일시',action:'중재활동',result:'사고결과',plan:'개선방안',planDetail:'개선활동 상세 내용',reportAt:'보고일시',dept:'보고부서',eventDept:'발생부서',mainKind:'대표 사고 종류',mainCause:'대표 원인',fallType:'낙상 유형',medType:'투약 유형',staffCause:'직원 요인 세부',fallUnseen:'관찰되지 않은 낙상'};
+  Object.keys(L2).forEach(function (k) { LABEL[k] = L2[k]; });
+  var HAND = F.ward ? '환자이름, 병록번호, 병동/병실' : '등록번호, 환자명, 주치의';
+  var HL = function (k, d) { return esc(L2[k] || d); };
 
   var MAX_LINES = 49;
   function newId() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
@@ -254,26 +267,30 @@ function start(boot) {
 
   $('form').innerHTML =
     '<colgroup>' + new Array(21).join('<col style="width:5%">') + '</colgroup>' +
-    '<tr class="idrow"><th colspan="3">등록번호</th>' + B + '3">출력 후 기재</td><th colspan="2">환자명</th>' + B + '2">출력 후 기재</td><th colspan="2">나이/성별</th><td colspan="4"><div class="as">' + sel('age', BOOT.ages, '나이') + '/' + sel('sex', ['남', '여'], '성별') + '</div></td><th colspan="2" rowspan="2">구분</th><td colspan="2" rowspan="2"><div class="opts col">' + r('patientType', ['입원', '외래', '방문객']) + '</div></td></tr>' +
-    '<tr><th colspan="3">주치의</th>' + B + '3">출력 후 기재</td><th colspan="2">진단명</th><td colspan="8">' + t('diagnosis', 40, '주진단 1개 (환자명·등록번호 기재 금지)') + '</td></tr>' +
-    '<tr><th colspan="3">사고일시</th><td colspan="7">' + dt('accidentAt') + '</td><th colspan="3">사고 발견일시</th><td colspan="7">' + dt('foundAt') + '</td></tr>' +
+    '<tr class="idrow"><th colspan="3">' + (F.ward ? '환자이름' : '등록번호') + '</th>' + B + '3">출력 후 기재</td><th colspan="2">' + (F.ward ? '병록번호' : '환자명') + '</th>' + B + '2">출력 후 기재</td><th colspan="2">나이/성별</th><td colspan="4"><div class="as">' + sel('age', BOOT.ages, '나이') + '/' + sel('sex', ['남', '여'], '성별') + '</div></td><th colspan="2" rowspan="2">' + HL('patientType', '구분') + '</th><td colspan="2" rowspan="2"><div class="opts col">' + r('patientType', ['입원', '외래', '방문객']) + '</div></td></tr>' +
+    '<tr><th colspan="3">' + (F.ward ? '병동/병실' : '주치의') + '</th>' + B + '3">출력 후 기재</td><th colspan="2">진단명</th><td colspan="8">' + t('diagnosis', 40, '주진단 1개 (환자명·등록번호 기재 금지)') + '</td></tr>' +
+    '<tr><th colspan="3">' + HL('accidentAt', '사고일시') + '</th><td colspan="7">' + dt('accidentAt') + '</td><th colspan="3">' + HL('foundAt', '사고 발견일시') + '</th><td colspan="7">' + dt('foundAt') + '</td></tr>' +
     '<tr><th colspan="3">사고장소</th><td colspan="10"><span class="inl">' + sel('place', BOOT.places, '장소 선택') + '<span class="inl" id="pe" hidden>(' + t('placeEtc', 20, '장소 이름') + ')</span></span></td><th colspan="2">발생부서</th><td colspan="5">' + sel('eventDept', BOOT.depts.concat('해당 부서 없음', '밝히지 않음'), '부서 선택') + '</td></tr>' +
-    '<tr><th colspan="3">사고 종류</th><td colspan="17"><div class="opts">' + c('kind', ['투약', '낙상', '환자확인', '의료기기', '시설', '검사', '식사', '상해', '자살·자해', '감염', '화상', '처치', '치료/진료', '간호']) + etc('kindEtc', 'kind', '기타') + main('mainKind', 'mk') + '<span class="note tip" id="mainTip" hidden>환자가 바뀐 경우 대표는 환자확인으로 골라 주세요.</span></div></td></tr>' +
+    '<tr><th colspan="3">사고 종류</th><td colspan="17"><div class="opts">' + c('kind', KIND) + etc('kindEtc', 'kind', '기타') + main('mainKind', 'mk') + '<span class="note tip" id="mainTip" hidden>환자가 바뀐 경우 대표는 환자확인으로 골라 주세요.</span></div></td></tr>' +
     '<tr id="fr" hidden><th colspan="3">낙상 유형</th><td colspan="17"><div class="opts">' + r('fallType', BOOT.falls) + c('fallUnseen', ['관찰되지 않은 낙상']) + '</div></td></tr>' +
     '<tr id="md" hidden><th colspan="3">투약 유형</th><td colspan="17"><div class="opts"><span class="inl">' + sel('medType', BOOT.meds, '유형 선택') + '</span><span class="note tip" id="medTip" hidden>사고 종류에서 환자확인도 함께 골라 주세요.</span></div></td></tr>' +
     '<tr><th colspan="3">오류유형</th><th colspan="17">사고 등급</th></tr>' +
     '<tr><th class="w" colspan="3">근접오류</th><td colspan="17">' + lv(0, '', '사고가 발생할 뻔했으나 우연한 또는 시의적절한 중재를 통해 발생이 안된 경우<br><span class="note">*근접오류 보고 시에는 상단의 결재 생략 가능합니다. QPS실로 제출해주세요.</span>') + '</td></tr>' +
-    '<tr><th class="w" colspan="3" rowspan="3">위해사건<small>5일 이내 <br>보고서 제출</small></th><td colspan="17">' + lv(1, '위해 없음(None), ', '사고가 발생했으나 환자에게 뚜렷한 위해가 발생하지 않은 경우') + '</td></tr>' +
-    '<tr><td colspan="17">' + lv(2, '경증(Mild), ', '사고 발생으로 환자가 경미한 손상을 입었으며, 단기간 또는 최소한의 중재가 필요한 경우') + '</td></tr>' +
+    (NOH ? '<tr><th class="w" colspan="3">무해사건<small>5일 이내 <br>보고서 제출</small></th><td colspan="17">' + lv(1, '위해 없음(None), ', '사고가 발생했으나 환자에게 뚜렷한 위해가 발생하지 않은 경우') + '</td></tr>' +
+      '<tr><th class="w" colspan="3" rowspan="2">위해사건<small>5일 이내 <br>보고서 제출</small></th><td colspan="17">'
+    : '<tr><th class="w" colspan="3" rowspan="3">위해사건<small>5일 이내 <br>보고서 제출</small></th><td colspan="17">' + lv(1, '위해 없음(None), ', '사고가 발생했으나 환자에게 뚜렷한 위해가 발생하지 않은 경우') + '</td></tr>' +
+      '<tr><td colspan="17">') + lv(2, '경증(Mild), ', '사고 발생으로 환자가 경미한 손상을 입었으며, 단기간 또는 최소한의 중재가 필요한 경우') + '</td></tr>' +
     '<tr><td colspan="17">' + lv(3, '중등증(Moderate), ', '사고 발생으로 환자가 장기적 손상을 입었으며, 입원기간이 연장되거나 추가 수술 및 처치 등의 중재가 필요한 경우') + '</td></tr>' +
     '<tr><th class="w" colspan="3" rowspan="2">적신호사건<small>24시간 이내 <br>보고서 제출</small></th><td colspan="17">' + lv(4, '중증(Severe), ', '사고 발생으로 환자가 영구적 손상을 입었으며, 퇴원 시 장애가 나타나거나 생명을 유지하기 위한 중재 또는 수술이 필요한 경우') + '</td></tr>' +
     '<tr><td colspan="17">' + lv(5, '사망(Death), ', '사고 발생으로 환자가 사망한 경우') + '</td></tr>' +
     '<tr><th colspan="3">사고내용</th><td colspan="17">' + a('content', 1200, '사고내용을 자세하게 작성해 주세요. (환자명·등록번호·직원명 기재 금지)') + '</td></tr>' +
-    '<tr><th colspan="3">원인분석</th><td colspan="17"><div class="opts">' + c('cause', ['환자 질환 관련', '직원 요인', '보호자 자리 비움', '시설 환경적 요인', '환자·보호자 요인', '미상']) + etc('causeEtc', 'cause', '기타') + main('mainCause', 'mc') + '<span class="inl mk" id="sc" hidden>직원 요인 세부: ' + sel('staffCause', BOOT.staff, '1개 선택') + '</span></div></td></tr>' +
+    '<tr><th colspan="3">원인분석</th><td colspan="17"><div class="opts">' + c('cause', CAUSE) + etc('causeEtc', 'cause', '기타') + main('mainCause', 'mc') + '<span class="inl mk" id="sc" hidden>' + esc(STAFFKEY) + ' 세부: ' + sel('staffCause', BOOT.staff, '1개 선택') + '</span></div></td></tr>' +
     '<tr><th colspan="3">상세 원인</th><td colspan="17">' + a('causeDetail', 500, '해당 부서의 의견을 취합하여 간결하게 작성해 주세요.') + '</td></tr>' +
-    '<tr><th colspan="3">의식상태</th><td colspan="9"><div class="opts">' + r('conscious', ['명료', '기면', '혼미', '반혼수', '혼수']) + '</div></td><th colspan="2">활동상태</th><td colspan="6"><div class="opts">' + r('activity', ['좋음', '보통', '나쁨']) + '</div></td></tr>' +
-    '<tr><th colspan="3">담당의보고</th><td colspan="8"><div class="opts"><span class="inl">' + o('doctor', 'radio', '보고', '보고') + dt('doctorAt') + '</span>' + r('doctor', ['미보고', '미해당']) + '</div></td><th colspan="3">환자·보호자 <br>설명</th><td colspan="6"><div class="opts">' + r('explain', ['설명함', '설명하지 않음']) + '</div></td></tr>' +
-    '<tr><th colspan="3">중재활동</th><td colspan="17"><div class="opts">' + c('action', ['관찰', '단순 드레싱', '추가 검사', '약물치료 변경/추가', '산소 투여', '심폐소생술', '교육', '협진', '전원', '수술', '중환자실 입실']) + etc('actionEtc', 'action', '기타') + c('action', ['미해당']) + '</div></td></tr>' +
+    (ACT ? '<tr><th colspan="3">의식상태</th><td colspan="9"><div class="opts">' + r('conscious', ['명료', '기면', '혼미', '반혼수', '혼수']) + '</div></td><th colspan="2">활동상태</th><td colspan="6"><div class="opts">' + r('activity', ['좋음', '보통', '나쁨']) + '</div></td></tr>' +
+      '<tr><th colspan="3">' + HL('doctor', '담당의보고') + '</th><td colspan="8"><div class="opts"><span class="inl">' + o('doctor', 'radio', '보고', '보고') + dt('doctorAt') + '</span>' + r('doctor', DOCTOR) + '</div></td><th colspan="3">' + HL('explain', '환자·보호자 <br>설명') + '</th><td colspan="6"><div class="opts">' + r('explain', EXPLAIN) + '</div></td></tr>'
+    : '<tr><th colspan="3">의식상태</th><td colspan="9"><div class="opts">' + r('conscious', ['명료', '기면', '혼미', '반혼수', '혼수']) + '</div><span hidden>' + r('activity', ['좋음', '보통', '나쁨']) + '</span></td><th colspan="3">' + HL('explain', '환자·보호자 설명') + '</th><td colspan="5"><div class="opts">' + r('explain', EXPLAIN) + '</div></td></tr>' +
+      '<tr><th colspan="3">' + HL('doctor', '담당의보고') + '</th><td colspan="17"><div class="opts"><span class="inl">' + o('doctor', 'radio', '보고', '보고') + dt('doctorAt') + '</span>' + r('doctor', DOCTOR) + '</div></td></tr>') +
+    '<tr><th colspan="3">중재활동</th><td colspan="17"><div class="opts">' + c('action', ACTION) + etc('actionEtc', 'action', '기타') + c('action', ['미해당']) + '</div></td></tr>' +
     '<tr><th colspan="3">사고결과</th><td colspan="17"><div class="opts">' + etc('injury', 'result', '환자의 신체적 손상') + c('result', ['환자의 경제적 손상', '병원의 경제적 손상', '민원 발생', '의료분쟁', '업무 지연', '미해당']) + '</div></td></tr>' +
     '<tr><th colspan="3">개선방안</th><td colspan="17"><div class="opts">' + c('plan', ['업무지침 수정', '업무과정 개선', '환자 및 보호자 교육', '직원 교육', '시설보완', '개선계획 없음', '불가항력', '미해당']) + '</div></td></tr>' +
     '<tr><th colspan="3">개선활동 <br>상세 내용</th><td colspan="17">' + a('planDetail', 500, '개선활동 내용을 간결하게 작성해 주세요.') + '</td></tr>' +
@@ -339,7 +356,7 @@ function start(boot) {
     // 투약: 유형을 묻고, 대표 원인이 직원 요인이면 세부도 물음
     var kinds = on('kind'), causes = on('cause'), med = kinds.indexOf('투약') >= 0, same = kinds.indexOf('환자확인') >= 0;
     $('md').hidden = !med; if (!med) els('medType')[0].value = '';
-    $('sc').hidden = !(med && (causes.length > 1 ? els('mainCause')[0].value : causes[0]) === '직원 요인'); if ($('sc').hidden) els('staffCause')[0].value = '';
+    $('sc').hidden = !(med && (causes.length > 1 ? els('mainCause')[0].value : causes[0]) === STAFFKEY); if ($('sc').hidden) els('staffCause')[0].value = '';
     // 목록 맨 끝의 익명부서(보고부서)와 밝히지 않음(발생부서)은 근접오류에서만 고를 수 있음
     var lv0 = on('level')[0];
     ['dept', 'eventDept'].forEach(function (n) {
@@ -388,7 +405,8 @@ function start(boot) {
     if (d.cause.length > 1) need.push('mainCause');
     // 위해사건은 모든 항목 필수 (방문객은 진단명 제외). 적신호사건은 24시간 안에 보고하도록 상세 원인과 개선 항목만 선택 입력
     if (d.level && d.level !== 'Level 0') {
-      need.push('age', 'sex', 'foundAt', 'cause', 'conscious', 'activity', 'doctor', 'explain', 'action', 'result', 'dept');
+      need.push('age', 'sex', 'foundAt', 'cause', 'conscious', 'doctor', 'explain', 'action', 'result', 'dept');
+      if (ACT) need.push('activity');
       if (d.kind.indexOf('낙상') >= 0) need.push('fallType');
       if (d.kind.indexOf('투약') >= 0) need.push('medType');
       if (!$('sc').hidden) need.push('staffCause');
@@ -485,7 +503,7 @@ function start(boot) {
         $('codeOf').textContent = res.number; $('codeNo').textContent = res.code; $('code').hidden = false;
         msg(d.level === 'Level 0' ? '접수되었습니다. (' + res.number + ') 근접오류는 결재를 생략할 수 있습니다.'
           : window.innerWidth <= 760 ? '접수되었습니다. (' + res.number + ') PC에서 출력해야 하므로 QPS실에 접수번호를 알려 주세요.'
-          : '접수되었습니다. (' + res.number + ') 인쇄한 뒤 등록번호, 환자명, 주치의, 작성자를 적고 서명해 결재를 받으세요.');
+          : '접수되었습니다. (' + res.number + ') 인쇄한 뒤 ' + HAND + ', 작성자를 적고 서명해 결재를 받으세요.');
         if (res.rev) msg(res.rev + '차 수정이 저장되었습니다. (' + res.number + ')' + (d.level === 'Level 0' ? '' : ' 수정본을 다시 인쇄해 결재를 받으세요.'));
         window.scrollTo(0, 0);
       } else { msg(res.message, true); if (res.login) gate(res.message); }
@@ -577,7 +595,7 @@ function start(boot) {
 
   $('test').hidden = !BOOT.test;
   if (BOOT.cancel) { $('paper').classList.add('void'); $('void').hidden = false; $('void').textContent = '취소된 보고서 (' + (BOOT.cancelAt ? BOOT.cancelAt + ' ' : '') + '취소, 사유: ' + BOOT.cancel + ')'; }
-  if (BOOT.mode === 'view') { write(BOOT.data); finish(BOOT.data, BOOT.number, BOOT.rev, BOOT.at); msg(BOOT.cancel ? '취소된 보고서입니다. 보관용으로만 인쇄하세요.' : '인쇄한 뒤 등록번호, 환자명, 주치의, 작성자를 적고 서명해 결재를 받으세요.'); }
+  if (BOOT.mode === 'view') { write(BOOT.data); finish(BOOT.data, BOOT.number, BOOT.rev, BOOT.at); msg(BOOT.cancel ? '취소된 보고서입니다. 보관용으로만 인쇄하세요.' : '인쇄한 뒤 ' + HAND + ', 작성자를 적고 서명해 결재를 받으세요.'); }
   else { reset(); gate(); }
 })();
 </script>
