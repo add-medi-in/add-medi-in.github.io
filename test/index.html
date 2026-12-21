@@ -196,7 +196,7 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
   <div id="no"><span id="noText"></span><span id="revText"></span></div>
   <table id="top"><colgroup><col style="width:42%"><col style="width:5%"><col><col><col><col></colgroup>
     <tr><td class="title" rowspan="2">환자안전사고 보고서</td><th class="s" rowspan="2">결<br>재</th><th class="s sg1">부서장</th><th class="s sg1">QPS팀장</th><th class="s sg1">QPS실장</th><th class="s sg1">대표원장</th></tr>
-    <tr class="sign"><td></td><td></td><td></td><td></td></tr>
+    <tr class="sign"><td class="blank">출력 후 서명</td><td class="blank">출력 후 서명</td><td class="blank">출력 후 서명</td><td class="blank">출력 후 서명</td></tr>
   </table>
   <table id="form"></table>
   <p class="note foot">근접오류는 익명보고 가능합니다.<span class="anon"> 보고부서를 비워 두면 익명부서로 접수되고, 발생부서는 '밝히지 않음'을 고를 수 있습니다.</span></p>
@@ -299,7 +299,7 @@ function start(boot) {
     '<tr><th colspan="3">개선활동 <br>상세 내용</th><td colspan="17">' + a('planDetail', 500, '개선활동 내용을 간결하게 작성해 주세요.') + '</td></tr>' +
     '<tr><th colspan="3">보고일시</th><td colspan="6">' + dt('reportAt') + '</td><th colspan="2">보고부서</th><td colspan="3">' + sel('dept', BOOT.depts.concat('익명부서'), '부서 선택') + '</td><th colspan="2">작성자</th><td class="sg" id="wr" colspan="4"><span class="later">출력 후 기재</span><span class="sgn">( 서 명 )</span><b class="anw">익명</b></td></tr>';
 
-  // 사고 등급 줄: 휴대폰에서는 맨 위로 올림(출력·PC는 서식 순서 그대로). 등급 고르기 예시는 화면에만 보임
+  // 사고 등급 줄: 작성 화면에서는 맨 위로 올림(인쇄할 때만 서식 순서 그대로). 등급 고르기 예시는 화면에만 보임
   (function () {
     var head = [].slice.call($('form').rows).filter(function (tr) { return /사고 등급/.test(tr.textContent) && tr.querySelector('th[colspan="17"]'); })[0];
     var last = els('level').filter(function (e) { return e.value === 'Level 5'; })[0].closest('tr');
@@ -309,13 +309,16 @@ function start(boot) {
     hint.className = 'hint';
     hint.innerHTML = '<td colspan="20"><b>고르기 어려우면</b> · 환자에게 닿기 전에 막았다 → <b>근접오류</b> (예: 투약 전에 다른 환자의 약임을 발견)<br>· 사고가 났지만 해가 없다 → <b>' + (NOH ? '무해사건' : '위해사건') + ' Level 1</b> · 해가 있다 → <b>Level 2~3</b> · 영구 손상·사망 → <b>적신호사건 Level 4~5</b></td>';
     head.after(hint); rows.splice(1, 0, hint);
-    var mq = window.matchMedia('(max-width:760px)');
+    var pq = window.matchMedia('print'), printing = false;
     var place = function () {
-      var tb = head.parentNode, at = mq.matches ? tb.firstElementChild : back;
-      if (mq.matches && at === head) return;
+      var tb = head.parentNode, top = !(printing || pq.matches), at = top ? tb.firstElementChild : back;
+      if (top && at === head) return;
       rows.forEach(function (r) { tb.insertBefore(r, at); });
     };
-    place(); if (mq.addEventListener) mq.addEventListener('change', place);
+    place();
+    window.addEventListener('beforeprint', function () { printing = true; place(); });
+    window.addEventListener('afterprint', function () { printing = false; place(); });
+    if (pq.addEventListener) pq.addEventListener('change', function () { printing = pq.matches; place(); });
   })();
   $('fNo').placeholder = '예: ' + (BOOT.prefix || 'PS') + '-' + new Date().getFullYear() + '-0001';
   document.querySelectorAll('.ver').forEach(function (e) {
