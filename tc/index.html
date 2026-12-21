@@ -248,7 +248,7 @@ function start(boot) {
   var LABEL = {patientType:'구분',age:'나이',sex:'성별',diagnosis:'진단명',accidentAt:'사고일시',foundAt:'사고 발견일시',place:'사고장소',placeEtc:'사고장소 기타 내용',kind:'사고 종류',kindEtc:'사고 종류 기타 내용',explain:'환자·보호자 설명',level:'사고 등급',content:'사고내용',cause:'원인분석',causeEtc:'원인분석 기타 내용',actionEtc:'중재활동 기타 내용',injury:'손상 부위',causeDetail:'상세 원인',conscious:'의식상태',activity:'활동상태',doctor:'담당의보고',doctorAt:'담당의 보고일시',action:'중재활동',result:'사고결과',plan:'개선방안',planDetail:'개선활동 상세 내용',reportAt:'보고일시',dept:'보고부서',eventDept:'발생부서',mainKind:'대표 사고 종류',mainCause:'대표 원인',fallType:'낙상 유형',medType:'투약 유형',staffCause:'직원 요인 세부',fallUnseen:'관찰되지 않은 낙상'};
   Object.keys(L2).forEach(function (k) { LABEL[k] = L2[k]; });
   var HAND = F.ward ? '환자이름, 병록번호, 병동/병실' : '등록번호, 환자명, 주치의';
-  var HL = function (k, d) { return esc(L2[k] || d); };
+  var HL = function (k, d) { return L2[k] ? esc(L2[k]) : d; };   // d는 코드에 적힌 제목(줄바꿈 태그 포함)이라 그대로 씀
 
   var MAX_LINES = 49;
   function newId() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
