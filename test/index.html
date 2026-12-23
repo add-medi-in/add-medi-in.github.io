@@ -91,7 +91,7 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
 .done .txt{display:inline}
 .done td>.txt.area{display:block;min-height:9mm}
 .done label.o,.done .o input{cursor:default;pointer-events:none}
-.done #anonBox{display:none!important}.done .sg.an .anw{display:inline!important}
+.done #anonBox,.done .when{display:none!important}.done #atBox{display:inline!important}.when{margin-left:10px;display:inline-flex;gap:8px}.done .sg.an .anw{display:inline!important}
 /* 제출 후(=출력물): 고르지 않은 항목은 모두 연하게, 비워 둔 상세 원인·개선활동 상세 내용은 칸 전체에 취소선 */
 .done .o input:not(:checked)+span{color:#9aa3a7}.done .o input:not(:checked){border-color:#aab2b5}
 .done .txt{font-weight:700;color:#000}.done .txt.nil{font-weight:400;color:#9aa3a7}
@@ -259,7 +259,7 @@ function start(boot) {
   var DOCTOR = minus(pick('doctor', ['보고', '미보고', '미해당']), ['보고']), EXPLAIN = pick('explain', ['설명함', '설명하지 않음']);
   if (NOH) document.querySelectorAll('.t5').forEach(function (e) { e.textContent = '위해·무해사건'; });
   if (F.sign) document.querySelectorAll('#top .sg1').forEach(function (e, i) { e.textContent = F.sign[i] || ''; });
-  var LABEL = {patientType:'구분',age:'나이',sex:'성별',diagnosis:'진단명',accidentAt:'사고일시',foundAt:'사고 발견일시',place:'사고장소',placeEtc:'사고장소 기타 내용',kind:'사고 종류',kindEtc:'사고 종류 기타 내용',explain:'환자·보호자 설명',level:'사고 등급',content:'사고내용',cause:'원인분석',causeEtc:'원인분석 기타 내용',actionEtc:'중재활동 기타 내용',injury:'손상 부위',causeDetail:'상세 원인',conscious:'의식상태',activity:'활동상태',doctor:'담당의보고',doctorAt:'담당의 보고일시',action:'중재활동',result:'사고결과',plan:'개선방안',planDetail:'개선활동 상세 내용',reportAt:'보고일시',dept:'보고부서',eventDept:'발생부서',mainKind:'대표 사고 종류',mainCause:'대표 원인',fallType:'낙상 유형',medType:'투약 유형',staffCause:'직원 요인 세부',fallUnseen:'관찰되지 않은 낙상'};
+  var LABEL = {patientType:'구분',age:'나이',sex:'성별',diagnosis:'진단명',accidentAt:'사고일시',accidentWhen:'사고일시 구분',foundAt:'사고 발견일시',place:'사고장소',placeEtc:'사고장소 기타 내용',kind:'사고 종류',kindEtc:'사고 종류 기타 내용',explain:'환자·보호자 설명',level:'사고 등급',content:'사고내용',cause:'원인분석',causeEtc:'원인분석 기타 내용',actionEtc:'중재활동 기타 내용',injury:'손상 부위',causeDetail:'상세 원인',conscious:'의식상태',activity:'활동상태',doctor:'담당의보고',doctorAt:'담당의 보고일시',action:'중재활동',result:'사고결과',plan:'개선방안',planDetail:'개선활동 상세 내용',reportAt:'보고일시',dept:'보고부서',eventDept:'발생부서',mainKind:'대표 사고 종류',mainCause:'대표 원인',fallType:'낙상 유형',medType:'투약 유형',staffCause:'직원 요인 세부',fallUnseen:'관찰되지 않은 낙상'};
   Object.keys(L2).forEach(function (k) { LABEL[k] = L2[k]; });
   var HAND = F.ward ? '환자이름, 병록번호, 병동/병실' : '등록번호, 환자명, 주치의';
   var HL = function (k, d) { return L2[k] ? esc(L2[k]) : d; };   // d는 코드에 적힌 제목(줄바꿈 태그 포함)이라 그대로 씀
@@ -283,7 +283,7 @@ function start(boot) {
     '<colgroup>' + new Array(21).join('<col style="width:5%">') + '</colgroup>' +
     '<tr class="idrow"><th colspan="3">' + (F.ward ? '환자이름' : '등록번호') + '</th>' + B + '3">출력 후 기재</td><th colspan="2">' + (F.ward ? '병록번호' : '환자명') + '</th>' + B + '2">출력 후 기재</td><th colspan="2">나이/성별</th><td colspan="4"><div class="as">' + sel('age', BOOT.ages, '나이') + '/' + sel('sex', ['남', '여'], '성별') + '</div></td><th colspan="2" rowspan="2">' + HL('patientType', '구분') + '</th><td colspan="2" rowspan="2"><div class="opts col">' + r('patientType', ['입원', '외래', '방문객']) + '</div></td></tr>' +
     '<tr><th colspan="3">' + (F.ward ? '병동/병실' : '주치의') + '</th>' + B + '3">출력 후 기재</td><th colspan="2">진단명</th><td colspan="8">' + t('diagnosis', 40, '주진단 1개 (환자명·등록번호 기재 금지)') + '</td></tr>' +
-    '<tr><th colspan="3">' + HL('accidentAt', '사고일시') + '</th><td colspan="7">' + dt('accidentAt') + '</td><th colspan="3">' + HL('foundAt', '사고 발견일시') + '</th><td colspan="7">' + dt('foundAt') + '</td></tr>' +
+    '<tr><th colspan="3">' + HL('accidentAt', '사고일시') + '</th><td colspan="7"><span id="atBox">' + dt('accidentAt') + '</span><span class="when">' + r('accidentWhen', ['확인', '추정', '모름']) + '</span></td><th colspan="3">' + HL('foundAt', '사고 발견일시') + '</th><td colspan="7">' + dt('foundAt') + '</td></tr>' +
     '<tr><th colspan="3">사고장소</th><td colspan="10"><span class="inl">' + sel('place', BOOT.places, '장소 선택') + '<span class="inl" id="pe" hidden>(' + t('placeEtc', 20, '장소 이름') + ')</span></span></td><th colspan="2">발생부서</th><td colspan="5">' + sel('eventDept', BOOT.depts.concat('해당 부서 없음', '밝히지 않음'), '부서 선택') + '</td></tr>' +
     '<tr><th colspan="3">사고 종류</th><td colspan="17"><div class="opts">' + c('kind', KIND) + etc('kindEtc', 'kind', '기타') + main('mainKind', 'mk') + '<span class="note tip" id="mainTip" hidden>환자가 바뀐 경우 대표는 환자확인으로 골라 주세요.</span></div></td></tr>' +
     '<tr id="fr" hidden><th colspan="3">낙상 유형</th><td colspan="17"><div class="opts">' + r('fallType', BOOT.falls) + c('fallUnseen', ['관찰되지 않은 낙상']) + '</div></td></tr>' +
@@ -393,6 +393,9 @@ function start(boot) {
     $('md').hidden = !med; if (!med) els('medType')[0].value = '';
     $('sc').hidden = !(med && (causes.length > 1 ? els('mainCause')[0].value : causes[0]) === STAFFKEY); if ($('sc').hidden) els('staffCause')[0].value = '';
     // 목록 맨 끝의 익명부서(보고부서)와 밝히지 않음(발생부서)은 근접오류에서만 고를 수 있음
+    // 사고일시 구분: 기본은 확인. 모름이면 날짜 칸을 비우고 숨김(발견일시가 필수)
+    if (!on('accidentWhen').length) els('accidentWhen')[0].checked = true;
+    var unk = on('accidentWhen')[0] === '모름'; $('atBox').hidden = unk; if (unk) els('accidentAt')[0].value = '';
     var lv0 = on('level')[0];
     ['dept', 'eventDept'].forEach(function (n) {
       var e = els(n)[0], z = e.options[e.options.length - 1];
@@ -425,6 +428,8 @@ function start(boot) {
     document.querySelectorAll('[data-t]').forEach(function (s) {
       var n = s.getAttribute('data-t'), v = d[n] || '';
       s.textContent = /At$/.test(n) ? (v ? kdate(v) : '20   년   월   일   시   분') : v;
+      if (n === 'accidentAt' && d.accidentWhen === '추정' && v) s.textContent += ' (추정)';
+      if (n === 'accidentAt' && d.accidentWhen === '모름') { s.textContent = '모름 (발견일시 기준)'; v = 'x'; }
       s.classList.toggle('nil', !String(v).trim());   // 적지 않은 칸은 연하게, 적은 내용은 진하게
     });
     document.querySelectorAll('.inl .txt').forEach(function (s) { if (!s.textContent) s.textContent = '            '; });
@@ -441,7 +446,7 @@ function start(boot) {
   }
 
   function check(d) {
-    var need = ['patientType', 'accidentAt', 'place', 'kind', 'level', 'content', 'eventDept', 'reportAt'];
+    var need = ['patientType', d.accidentWhen === '모름' ? 'foundAt' : 'accidentAt', 'place', 'kind', 'level', 'content', 'eventDept', 'reportAt'];
     if (d.place === '기타') need.push('placeEtc');
     if (d.kind.indexOf('기타') >= 0) need.push('kindEtc');
     if (d.kind.length > 1) need.push('mainKind');
