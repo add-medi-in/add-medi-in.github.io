@@ -60,6 +60,10 @@ th small{display:block;font-size:.85em;font-weight:400;font-style:italic;color:v
 label.o{display:inline-flex;gap:1.3mm;align-items:center;cursor:pointer;font-weight:600}
 label.lv{align-items:flex-start;font-weight:400}
 label.lv input{margin-top:1mm}
+/* 고른 항목은 진하게, 같은 묶음의 고르지 않은 항목은 연하게 (아무것도 안 고른 묶음은 그대로) */
+.o input:checked+span{font-weight:700;color:#000}
+.opts:has(input:checked) .o input:not(:checked)+span,#form:has(input[name=level]:checked) label.lv input:not(:checked)+span{color:#9aa3a7}
+.opts:has(input:checked) .o input:not(:checked),#form:has(input[name=level]:checked) label.lv input:not(:checked){border-color:#aab2b5}
 .o input{appearance:none;-webkit-appearance:none;flex:none;width:13px;height:13px;margin:0;border:1.3px solid #111;background:#fff;cursor:pointer;position:relative}
 .o input[type=radio]{border-radius:50%}
 .o input[type=radio]:checked{border-width:4.5px}
@@ -460,9 +464,9 @@ function start(boot) {
     }
     return null;
   }
-  // 근접오류를 고르면 담당의보고와 사고결과를 미해당으로 채우고, 다른 등급으로 바꾸면 자동으로 채운 것만 지움
+  // 근접오류를 고르면 담당의보고·중재활동·사고결과·개선방안을 미해당으로 채우고, 다른 등급으로 바꾸면 자동으로 채운 것만 지움
   function preset(level) {
-    ['doctor', 'result'].forEach(function (n) {
+    ['doctor', 'action', 'result', 'plan'].forEach(function (n) {
       var e = els(n), na = e.filter(function (x) { return x.value === '미해당'; })[0];
       if (level === 'Level 0') { if (!e.some(function (x) { return x.checked; })) { na.checked = true; auto[n] = true; } }
       else if (auto[n]) { na.checked = false; auto[n] = false; }
