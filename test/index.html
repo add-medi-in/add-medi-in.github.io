@@ -235,7 +235,7 @@ function start(boot) {
 </script>
 <script type="text/plain" id="main">(function () {
   var $ = function (id) { return document.getElementById(id); };
-  var token = '', requestId = newId(), number = '', busy = false, warned = '', auto = {};
+  var token = '', requestId = newId(), number = '', busy = false, warned = '', gradeSeen = null, auto = {};
   var draft = '', changed = false, saving = false, warnedDraft = '', timer = 0;   // draft: 임시번호, changed: 저장하지 않은 내용이 있음
   var edit = null, last = null;   // edit: 수정 중인 보고서, last: 방금 제출한 보고서
   // 병원별 서식 (없으면 기본 서식)
@@ -517,6 +517,8 @@ function start(boot) {
     if (w && w !== warned) { warned = w; $('send').textContent = '그대로 제출'; msg(w, true); return; }
 
     if (d.level === 'Level 0' && !d.dept) d.dept = els('dept')[0].value = '익명부서';
+    // 등급 안내를 본 뒤: 같은 등급으로 다시 누르면 그대로 제출, 등급을 바꿨으면 바뀐 내용으로 다시 점검
+    if (gradeSeen) d.gradeAck = { ok: gradeSeen.level === d.level, from: gradeSeen.level };
     busy = true; $('send').disabled = true; msg('제출하는 중입니다.');
     var off = function () { busy = false; $('send').disabled = false; };
     var run = google.script.run.withSuccessHandler(function (res) {
@@ -530,6 +532,11 @@ function start(boot) {
           : '접수되었습니다. (' + res.number + ') 인쇄한 뒤 ' + HAND + ', 작성자를 적고 서명해 결재를 받으세요.');
         if (res.rev) msg(res.rev + '차 수정이 저장되었습니다. (' + res.number + ')' + (d.level === 'Level 0' ? '' : ' 수정본을 다시 인쇄해 결재를 받으세요.'));
         window.scrollTo(0, 0);
+      } else if (res.grade) {
+        gradeSeen = { level: res.level };
+        $('send').textContent = '그대로 제출';
+        msg('사고 등급을 확인해 주세요. ' + res.grade.join(' ') + ' 맞으면 [그대로 제출], 아니면 등급을 고른 뒤 다시 누르세요.', true);
+        mark(['level']);
       } else { msg(res.message, true); if (res.login) gate(res.message); }
     }).withFailureHandler(function () { off(); msg('제출하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. 작성한 내용은 그대로 있습니다.', true); });
     if (edit) run.updateReport(token, requestId, edit.number, edit.code, edit.rev, d);
@@ -561,7 +568,7 @@ function start(boot) {
     draft = ''; changed = false; warnedDraft = ''; clearTimeout(timer); $('dbox').hidden = true; $('keep').hidden = false; opens(true);
     edit = last = null; $('code').hidden = true; $('revText').textContent = '';
     $('fix').hidden = false; $('fix').innerHTML = FIX; $('again').textContent = '새 보고서';
-    number = ''; warned = ''; auto = {}; requestId = newId();
+    number = ''; warned = ''; gradeSeen = null; auto = {}; requestId = newId();
     write({ reportAt: nowLocal() }); place();
     $('paper').classList.remove('done'); $('pageno').textContent = '';
     document.querySelectorAll('#form input').forEach(function (e) { e.removeAttribute('tabindex'); });
@@ -589,7 +596,7 @@ function start(boot) {
     var link = { kindEtc: ['kind', '기타'], causeEtc: ['cause', '기타'], actionEtc: ['action', '기타'], injury: ['result', '환자의 신체적 손상'], doctorAt: ['doctor', '보고'] }[e.target.name];
     if (link && e.target.value) els(link[0]).forEach(function (x) { if (x.value === link[1]) x.checked = true; });
     if (e.target.name === 'doctor' && e.target.value !== '보고') els('doctorAt')[0].value = '';
-    if (e.target.name === 'level') preset(e.target.value);
+    if (e.target.name === 'level') { preset(e.target.value); if (gradeSeen && !number) $('send').textContent = e.target.value === gradeSeen.level ? '그대로 제출' : label(); }
     if (link) auto[link[0]] = false; else auto[e.target.name] = false;
     // 미해당과 다른 항목은 함께 선택되지 않게 함
     if (e.target.type === 'checkbox' && e.target.checked) els(e.target.name).forEach(function (x) {
