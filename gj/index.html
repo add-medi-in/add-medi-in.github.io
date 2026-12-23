@@ -60,6 +60,10 @@ th small{display:block;font-size:.85em;font-weight:400;font-style:italic;color:v
 label.o{display:inline-flex;gap:1.3mm;align-items:center;cursor:pointer;font-weight:600}
 label.lv{align-items:flex-start;font-weight:400}
 label.lv input{margin-top:1mm}
+/* 고른 항목은 진하게, 같은 묶음의 고르지 않은 항목은 연하게 (아무것도 안 고른 묶음은 그대로) */
+.o input:checked+span{font-weight:700;color:#000}
+.opts:has(input:checked) .o input:not(:checked)+span,#form:has(input[name=level]:checked) label.lv input:not(:checked)+span{color:#9aa3a7}
+.opts:has(input:checked) .o input:not(:checked),#form:has(input[name=level]:checked) label.lv input:not(:checked){border-color:#aab2b5}
 .o input{appearance:none;-webkit-appearance:none;flex:none;width:13px;height:13px;margin:0;border:1.3px solid #111;background:#fff;cursor:pointer;position:relative}
 .o input[type=radio]{border-radius:50%}
 .o input[type=radio]:checked{border-width:4.5px}
@@ -75,16 +79,23 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
 .as select{padding:2px 0;min-width:0}
 .as select:last-of-type{width:14mm;flex:none}
 .bad-cell{box-shadow:inset 0 0 0 2px var(--err)}
+#form tr.hint td{background:#fff8e6;font-size:13.5px;line-height:1.55;color:#4a3d1a}
+#code .snap{display:block;margin-top:6px;font-size:14px;letter-spacing:0;color:var(--err)}
 .txt{display:none;white-space:pre-wrap;overflow-wrap:anywhere}
 .note{font-style:italic;color:var(--hint);font-size:.85em;font-weight:400}
 .foot{text-align:right;margin:.6mm 0 0}
-.sg{text-align:right;background:#f3f4f4}.anw,.sg.an .later,.sg.an .sgn{display:none}.sg.an{text-align:center}.sg.an .anw{display:inline}.later{float:left;color:var(--hint);font-style:italic;font-size:.85em;line-height:1.8}
+.sg{text-align:right;background:#f3f4f4}.anw,.sg.an .later,.sg.an .sgn{display:none}.sg.an{text-align:center}.sg.an .anw{display:inline}#anonBox{float:left}#anonBox .o{margin:0}@media screen{.sg.an #anonBox:not([hidden])~.anw{display:none}}.later{float:left;color:var(--hint);font-style:italic;font-size:.85em;line-height:1.8}
 .cnt{display:block;text-align:right;line-height:1.2}
 /* 제출 후에는 글자로 바꿔서 화면=출력물 */
 .done .f,.done .tip{display:none}
 .done .txt{display:inline}
 .done td>.txt.area{display:block;min-height:9mm}
 .done label.o,.done .o input{cursor:default;pointer-events:none}
+.done #anonBox,.done .when{display:none!important}.done #atBox{display:inline!important}.when{margin-left:10px;display:inline-flex;gap:8px}.done .sg.an .anw{display:inline!important}
+/* 제출 후(=출력물): 고르지 않은 항목은 모두 연하게, 비워 둔 상세 원인·개선활동 상세 내용은 칸 전체에 취소선 */
+.done .o input:not(:checked)+span{color:#9aa3a7}.done .o input:not(:checked){border-color:#aab2b5}
+.done .txt{font-weight:700;color:#000}.done .txt.nil{font-weight:400;color:#9aa3a7}
+.done td.void{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cline x1='0' y1='100' x2='100' y2='0' stroke='%23333' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .done .blank{color:transparent;background:#fff}.done .sg{background:#fff}.done .later,.done .anon{display:none}
 .ver{margin:10px auto;text-align:center;color:#5b6669;font-size:12px}.ver a{color:var(--act);font-weight:700;margin-left:10px}
 /* 휴대폰 */
@@ -101,6 +112,7 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
   #top,#top tbody,#top tr,#top td{display:block;width:100%}
   #form,#form tbody{display:block}
   #form colgroup,.blankrow{display:none!important}
+  #form .sg.l0.blankrow,#form th.blankrow:has(+ .sg.l0){display:table-cell!important}
   #form tr{display:flex;flex-wrap:wrap;border-top:1px solid #111;border-left:1px solid #111;border-right:1px solid #111}
   #form tr:last-child{border-bottom:1px solid #111}
   #form th,#form td{flex:1 1 100%;border:0;padding:8px 10px}
@@ -120,6 +132,8 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
 }
 @page{size:A4 portrait;margin:10mm}
 @media print{
+  #form tr.hint{display:none}
+  #anonBox{display:none!important}
   body{background:#fff}
   #bar,#open,#code,#dbox,.gate,.ver{display:none!important}
   #paper{width:190mm;margin:0;padding:0;box-shadow:none}
@@ -183,20 +197,20 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
   <button type="button" id="fix"></button>
 </div></div>
 
-<p id="code" role="status" hidden>접수번호 <b id="codeOf"></b> 수정번호 <b id="codeNo"></b><br>내용을 고칠 때 두 번호가 모두 필요하니 지금 적어 두세요. 수정번호는 다른 사람에게 알려 주지 마세요. 출력물에는 접수번호만 나옵니다.</p>
+<p id="code" role="status" hidden>접수번호 <b id="codeOf"></b> 수정번호 <b id="codeNo"></b><br>내용을 고칠 때 두 번호가 모두 필요하니 지금 적어 두세요. 수정번호는 다른 사람에게 알려 주지 마세요. 출력물에는 접수번호만 나옵니다.<b class="snap">이 화면을 휴대폰으로 사진 찍어 두면 편합니다.</b></p>
 
-<p id="dbox" role="status" hidden>임시번호 <b id="dNum"></b> <span id="dAt"></span><br><strong>아직 제출되지 않았습니다.</strong> 이어서 쓰려면 임시번호가 필요하니 적어 두세요. <span id="dDays"></span>일이 지나면 지워집니다.<br>적신호사건은 24시간, 위해사건은 5일 이내에 제출해야 합니다.</p>
+<p id="dbox" role="status" hidden>임시번호 <b id="dNum"></b> <span id="dAt"></span><br><strong>아직 제출되지 않았습니다.</strong> 이어서 쓰려면 임시번호가 필요하니 적어 두세요. <span id="dDays"></span>일이 지나면 지워집니다.<br>적신호사건은 24시간, <span class="t5">위해사건</span>은 5일 이내에 제출해야 합니다.</p>
 
 <main id="paper">
   <div id="test" hidden>시험 운영 중입니다. 실제 환자의 정보를 입력하지 마세요.</div>
   <div id="void" hidden></div>
   <div id="no"><span id="noText"></span><span id="revText"></span></div>
   <table id="top"><colgroup><col style="width:42%"><col style="width:5%"><col><col><col><col></colgroup>
-    <tr><td class="title" rowspan="2">환자안전사고 보고서</td><th class="s" rowspan="2">결<br>재</th><th class="s">부서장</th><th class="s">QPS팀장</th><th class="s">QPS실장</th><th class="s">대표원장</th></tr>
-    <tr class="sign"><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="title" rowspan="2">환자안전사고 보고서</td><th class="s" rowspan="2">결<br>재</th><th class="s sg1">부서장</th><th class="s sg1">QPS팀장</th><th class="s sg1">QPS실장</th><th class="s sg1">대표원장</th></tr>
+    <tr class="sign"><td class="blank">출력 후 서명</td><td class="blank">출력 후 서명</td><td class="blank">출력 후 서명</td><td class="blank">출력 후 서명</td></tr>
   </table>
   <table id="form"></table>
-  <p class="note foot">근접오류는 익명보고 가능합니다.<span class="anon"> 보고부서를 비워 두면 익명부서로 접수되고, 발생부서는 '밝히지 않음'을 고를 수 있습니다.</span></p>
+  <p class="note foot">근접오류는 익명보고 가능합니다.<span class="anon"> 작성자 칸의 '익명 보고'를 체크하면 보고부서는 남고 작성자만 익명이 됩니다. 보고부서를 비우면 익명부서로 접수됩니다. 발생부서는 '밝히지 않음'을 고를 수 있습니다.</span></p>
 </main>
 <p class="ver"></p>
 
@@ -224,7 +238,7 @@ function start(boot) {
   var sc = document.createElement('script'); sc.textContent = document.getElementById('main').textContent; document.body.appendChild(sc);
 }
 (function load(n) {
-  call('boot', [/[?&]debug=1/.test(location.search)]).then(start, function () {
+  call('boot', [location.origin + location.pathname]).then(start, function () {
     if (n < 2) return setTimeout(function () { load(n + 1); }, 1500);
     document.getElementById('boot').textContent = '연결하지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.';
   });
@@ -232,10 +246,23 @@ function start(boot) {
 </script>
 <script type="text/plain" id="main">(function () {
   var $ = function (id) { return document.getElementById(id); };
-  var token = '', requestId = newId(), number = '', busy = false, warned = '', auto = {};
+  var token = '', requestId = newId(), number = '', busy = false, warned = '', gradeSeen = null, auto = {};
   var draft = '', changed = false, saving = false, warnedDraft = '', timer = 0;   // draft: 임시번호, changed: 저장하지 않은 내용이 있음
   var edit = null, last = null;   // edit: 수정 중인 보고서, last: 방금 제출한 보고서
-  var LABEL = {patientType:'구분',age:'나이',sex:'성별',diagnosis:'진단명',accidentAt:'사고일시',foundAt:'사고 발견일시',place:'사고장소',placeEtc:'사고장소 기타 내용',kind:'사고 종류',kindEtc:'사고 종류 기타 내용',explain:'환자·보호자 설명',level:'사고 등급',content:'사고내용',cause:'원인분석',causeEtc:'원인분석 기타 내용',actionEtc:'중재활동 기타 내용',injury:'손상 부위',causeDetail:'상세 원인',conscious:'의식상태',activity:'활동상태',doctor:'담당의보고',doctorAt:'담당의 보고일시',action:'중재활동',result:'사고결과',plan:'개선방안',planDetail:'개선활동 상세 내용',reportAt:'보고일시',dept:'보고부서',eventDept:'발생부서',mainKind:'대표 사고 종류',mainCause:'대표 원인',fallType:'낙상 유형',medType:'투약 유형',staffCause:'직원 요인 세부',fallUnseen:'관찰되지 않은 낙상'};
+  // 병원별 서식 (없으면 기본 서식)
+  var F = BOOT.form || {};
+  var OP = F.opt || {}, L2 = F.label || {}, NOH = !!F.noharm, ACT = F.activity !== false, STAFFKEY = F.staffKey || '직원 요인';
+  var pick = function (k, d) { return OP[k] || d; }, minus = function (l, x) { return l.filter(function (v) { return x.indexOf(v) < 0; }); };
+  var KIND = minus(pick('kind', ['투약', '낙상', '환자확인', '의료기기', '시설', '검사', '식사', '상해', '자살·자해', '감염', '화상', '처치', '치료/진료', '간호', '기타']), ['기타']);
+  var CAUSE = minus(pick('cause', ['환자 질환 관련', '직원 요인', '보호자 자리 비움', '시설 환경적 요인', '환자·보호자 요인', '미상', '기타']), ['기타']);
+  var ACTION = minus(pick('action', ['관찰', '단순 드레싱', '추가 검사', '약물치료 변경/추가', '산소 투여', '심폐소생술', '교육', '협진', '전원', '수술', '중환자실 입실', '기타', '미해당']), ['기타', '미해당']);
+  var DOCTOR = minus(pick('doctor', ['보고', '미보고', '미해당']), ['보고']), EXPLAIN = pick('explain', ['설명함', '설명하지 않음']);
+  if (NOH) document.querySelectorAll('.t5').forEach(function (e) { e.textContent = '위해·무해사건'; });
+  if (F.sign) document.querySelectorAll('#top .sg1').forEach(function (e, i) { e.textContent = F.sign[i] || ''; });
+  var LABEL = {patientType:'구분',age:'나이',sex:'성별',diagnosis:'진단명',accidentAt:'사고일시',accidentWhen:'사고일시 구분',foundAt:'사고 발견일시',place:'사고장소',placeEtc:'사고장소 기타 내용',kind:'사고 종류',kindEtc:'사고 종류 기타 내용',explain:'환자·보호자 설명',level:'사고 등급',content:'사고내용',cause:'원인분석',causeEtc:'원인분석 기타 내용',actionEtc:'중재활동 기타 내용',injury:'손상 부위',causeDetail:'상세 원인',conscious:'의식상태',activity:'활동상태',doctor:'담당의보고',doctorAt:'담당의 보고일시',action:'중재활동',result:'사고결과',plan:'개선방안',planDetail:'개선활동 상세 내용',reportAt:'보고일시',dept:'보고부서',eventDept:'발생부서',mainKind:'대표 사고 종류',mainCause:'대표 원인',fallType:'낙상 유형',medType:'투약 유형',staffCause:'직원 요인 세부',fallUnseen:'관찰되지 않은 낙상'};
+  Object.keys(L2).forEach(function (k) { LABEL[k] = L2[k]; });
+  var HAND = F.ward ? '환자이름, 병록번호, 병동/병실' : '등록번호, 환자명, 주치의';
+  var HL = function (k, d) { return L2[k] ? esc(L2[k]) : d; };   // d는 코드에 적힌 제목(줄바꿈 태그 포함)이라 그대로 씀
 
   var MAX_LINES = 49;
   function newId() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
@@ -254,31 +281,56 @@ function start(boot) {
 
   $('form').innerHTML =
     '<colgroup>' + new Array(21).join('<col style="width:5%">') + '</colgroup>' +
-    '<tr class="idrow"><th colspan="3">등록번호</th>' + B + '3">출력 후 기재</td><th colspan="2">환자명</th>' + B + '2">출력 후 기재</td><th colspan="2">나이/성별</th><td colspan="4"><div class="as">' + sel('age', BOOT.ages, '나이') + '/' + sel('sex', ['남', '여'], '성별') + '</div></td><th colspan="2" rowspan="2">구분</th><td colspan="2" rowspan="2"><div class="opts col">' + r('patientType', ['입원', '외래', '방문객']) + '</div></td></tr>' +
-    '<tr><th colspan="3">주치의</th>' + B + '3">출력 후 기재</td><th colspan="2">진단명</th><td colspan="8">' + t('diagnosis', 40, '주진단 1개 (환자명·등록번호 기재 금지)') + '</td></tr>' +
-    '<tr><th colspan="3">사고일시</th><td colspan="7">' + dt('accidentAt') + '</td><th colspan="3">사고 발견일시</th><td colspan="7">' + dt('foundAt') + '</td></tr>' +
+    '<tr class="idrow"><th colspan="3">' + (F.ward ? '환자이름' : '등록번호') + '</th>' + B + '3">출력 후 기재</td><th colspan="2">' + (F.ward ? '병록번호' : '환자명') + '</th>' + B + '2">출력 후 기재</td><th colspan="2">나이/성별</th><td colspan="4"><div class="as">' + sel('age', BOOT.ages, '나이') + '/' + sel('sex', ['남', '여'], '성별') + '</div></td><th colspan="2" rowspan="2">' + HL('patientType', '구분') + '</th><td colspan="2" rowspan="2"><div class="opts col">' + r('patientType', ['입원', '외래', '방문객']) + '</div></td></tr>' +
+    '<tr><th colspan="3">' + (F.ward ? '병동/병실' : '주치의') + '</th>' + B + '3">출력 후 기재</td><th colspan="2">진단명</th><td colspan="8">' + t('diagnosis', 40, '주진단 1개 (환자명·등록번호 기재 금지)') + '</td></tr>' +
+    '<tr><th colspan="3">' + HL('accidentAt', '사고일시') + '</th><td colspan="7"><span id="atBox">' + dt('accidentAt') + '</span><span class="when">' + c('accidentWhen', ['추정', '모름']) + '</span></td><th colspan="3">' + HL('foundAt', '사고 발견일시') + '</th><td colspan="7">' + dt('foundAt') + '</td></tr>' +
     '<tr><th colspan="3">사고장소</th><td colspan="10"><span class="inl">' + sel('place', BOOT.places, '장소 선택') + '<span class="inl" id="pe" hidden>(' + t('placeEtc', 20, '장소 이름') + ')</span></span></td><th colspan="2">발생부서</th><td colspan="5">' + sel('eventDept', BOOT.depts.concat('해당 부서 없음', '밝히지 않음'), '부서 선택') + '</td></tr>' +
-    '<tr><th colspan="3">사고 종류</th><td colspan="17"><div class="opts">' + c('kind', ['투약', '낙상', '환자확인', '의료기기', '시설', '검사', '식사', '상해', '자살·자해', '감염', '화상', '처치', '치료/진료', '간호']) + etc('kindEtc', 'kind', '기타') + main('mainKind', 'mk') + '<span class="note tip" id="mainTip" hidden>환자가 바뀐 경우 대표는 환자확인으로 골라 주세요.</span></div></td></tr>' +
+    '<tr><th colspan="3">사고 종류</th><td colspan="17"><div class="opts">' + c('kind', KIND) + etc('kindEtc', 'kind', '기타') + main('mainKind', 'mk') + '<span class="note tip" id="mainTip" hidden>환자가 바뀐 경우 대표는 환자확인으로 골라 주세요.</span></div></td></tr>' +
     '<tr id="fr" hidden><th colspan="3">낙상 유형</th><td colspan="17"><div class="opts">' + r('fallType', BOOT.falls) + c('fallUnseen', ['관찰되지 않은 낙상']) + '</div></td></tr>' +
     '<tr id="md" hidden><th colspan="3">투약 유형</th><td colspan="17"><div class="opts"><span class="inl">' + sel('medType', BOOT.meds, '유형 선택') + '</span><span class="note tip" id="medTip" hidden>사고 종류에서 환자확인도 함께 골라 주세요.</span></div></td></tr>' +
     '<tr><th colspan="3">오류유형</th><th colspan="17">사고 등급</th></tr>' +
     '<tr><th class="w" colspan="3">근접오류</th><td colspan="17">' + lv(0, '', '사고가 발생할 뻔했으나 우연한 또는 시의적절한 중재를 통해 발생이 안된 경우<br><span class="note">*근접오류 보고 시에는 상단의 결재 생략 가능합니다. QPS실로 제출해주세요.</span>') + '</td></tr>' +
-    '<tr><th class="w" colspan="3" rowspan="3">위해사건<small>5일 이내 <br>보고서 제출</small></th><td colspan="17">' + lv(1, '위해 없음(None), ', '사고가 발생했으나 환자에게 뚜렷한 위해가 발생하지 않은 경우') + '</td></tr>' +
-    '<tr><td colspan="17">' + lv(2, '경증(Mild), ', '사고 발생으로 환자가 경미한 손상을 입었으며, 단기간 또는 최소한의 중재가 필요한 경우') + '</td></tr>' +
+    (NOH ? '<tr><th class="w" colspan="3">무해사건<small>5일 이내 <br>보고서 제출</small></th><td colspan="17">' + lv(1, '위해 없음(None), ', '사고가 발생했으나 환자에게 뚜렷한 위해가 발생하지 않은 경우') + '</td></tr>' +
+      '<tr><th class="w" colspan="3" rowspan="2">위해사건<small>5일 이내 <br>보고서 제출</small></th><td colspan="17">'
+    : '<tr><th class="w" colspan="3" rowspan="3">위해사건<small>5일 이내 <br>보고서 제출</small></th><td colspan="17">' + lv(1, '위해 없음(None), ', '사고가 발생했으나 환자에게 뚜렷한 위해가 발생하지 않은 경우') + '</td></tr>' +
+      '<tr><td colspan="17">') + lv(2, '경증(Mild), ', '사고 발생으로 환자가 경미한 손상을 입었으며, 단기간 또는 최소한의 중재가 필요한 경우') + '</td></tr>' +
     '<tr><td colspan="17">' + lv(3, '중등증(Moderate), ', '사고 발생으로 환자가 장기적 손상을 입었으며, 입원기간이 연장되거나 추가 수술 및 처치 등의 중재가 필요한 경우') + '</td></tr>' +
     '<tr><th class="w" colspan="3" rowspan="2">적신호사건<small>24시간 이내 <br>보고서 제출</small></th><td colspan="17">' + lv(4, '중증(Severe), ', '사고 발생으로 환자가 영구적 손상을 입었으며, 퇴원 시 장애가 나타나거나 생명을 유지하기 위한 중재 또는 수술이 필요한 경우') + '</td></tr>' +
     '<tr><td colspan="17">' + lv(5, '사망(Death), ', '사고 발생으로 환자가 사망한 경우') + '</td></tr>' +
     '<tr><th colspan="3">사고내용</th><td colspan="17">' + a('content', 1200, '사고내용을 자세하게 작성해 주세요. (환자명·등록번호·직원명 기재 금지)') + '</td></tr>' +
-    '<tr><th colspan="3">원인분석</th><td colspan="17"><div class="opts">' + c('cause', ['환자 질환 관련', '직원 요인', '보호자 자리 비움', '시설 환경적 요인', '환자·보호자 요인', '미상']) + etc('causeEtc', 'cause', '기타') + main('mainCause', 'mc') + '<span class="inl mk" id="sc" hidden>직원 요인 세부: ' + sel('staffCause', BOOT.staff, '1개 선택') + '</span></div></td></tr>' +
+    '<tr><th colspan="3">원인분석</th><td colspan="17"><div class="opts">' + c('cause', CAUSE) + etc('causeEtc', 'cause', '기타') + main('mainCause', 'mc') + '<span class="inl mk" id="sc" hidden>' + esc(STAFFKEY) + ' 세부: ' + sel('staffCause', BOOT.staff, '1개 선택') + '</span></div></td></tr>' +
     '<tr><th colspan="3">상세 원인</th><td colspan="17">' + a('causeDetail', 500, '해당 부서의 의견을 취합하여 간결하게 작성해 주세요.') + '</td></tr>' +
-    '<tr><th colspan="3">의식상태</th><td colspan="9"><div class="opts">' + r('conscious', ['명료', '기면', '혼미', '반혼수', '혼수']) + '</div></td><th colspan="2">활동상태</th><td colspan="6"><div class="opts">' + r('activity', ['좋음', '보통', '나쁨']) + '</div></td></tr>' +
-    '<tr><th colspan="3">담당의보고</th><td colspan="8"><div class="opts"><span class="inl">' + o('doctor', 'radio', '보고', '보고') + dt('doctorAt') + '</span>' + r('doctor', ['미보고', '미해당']) + '</div></td><th colspan="3">환자·보호자 <br>설명</th><td colspan="6"><div class="opts">' + r('explain', ['설명함', '설명하지 않음']) + '</div></td></tr>' +
-    '<tr><th colspan="3">중재활동</th><td colspan="17"><div class="opts">' + c('action', ['관찰', '단순 드레싱', '추가 검사', '약물치료 변경/추가', '산소 투여', '심폐소생술', '교육', '협진', '전원', '수술', '중환자실 입실']) + etc('actionEtc', 'action', '기타') + c('action', ['미해당']) + '</div></td></tr>' +
+    (ACT ? '<tr><th colspan="3">의식상태</th><td colspan="9"><div class="opts">' + r('conscious', ['명료', '기면', '혼미', '반혼수', '혼수']) + '</div></td><th colspan="2">활동상태</th><td colspan="6"><div class="opts">' + r('activity', ['좋음', '보통', '나쁨']) + '</div></td></tr>' +
+      '<tr><th colspan="3">' + HL('doctor', '담당의보고') + '</th><td colspan="8"><div class="opts"><span class="inl">' + o('doctor', 'radio', '보고', '보고') + dt('doctorAt') + '</span>' + r('doctor', DOCTOR) + '</div></td><th colspan="3">' + HL('explain', '환자·보호자 <br>설명') + '</th><td colspan="6"><div class="opts">' + r('explain', EXPLAIN) + '</div></td></tr>'
+    : '<tr><th colspan="3">의식상태</th><td colspan="9"><div class="opts">' + r('conscious', ['명료', '기면', '혼미', '반혼수', '혼수']) + '</div><span hidden>' + r('activity', ['좋음', '보통', '나쁨']) + '</span></td><th colspan="3">' + HL('explain', '환자·보호자 설명') + '</th><td colspan="5"><div class="opts">' + r('explain', EXPLAIN) + '</div></td></tr>' +
+      '<tr><th colspan="3">' + HL('doctor', '담당의보고') + '</th><td colspan="17"><div class="opts"><span class="inl">' + o('doctor', 'radio', '보고', '보고') + dt('doctorAt') + '</span>' + r('doctor', DOCTOR) + '</div></td></tr>') +
+    '<tr><th colspan="3">중재활동</th><td colspan="17"><div class="opts">' + c('action', ACTION) + etc('actionEtc', 'action', '기타') + c('action', ['미해당']) + '</div></td></tr>' +
     '<tr><th colspan="3">사고결과</th><td colspan="17"><div class="opts">' + etc('injury', 'result', '환자의 신체적 손상') + c('result', ['환자의 경제적 손상', '병원의 경제적 손상', '민원 발생', '의료분쟁', '업무 지연', '미해당']) + '</div></td></tr>' +
     '<tr><th colspan="3">개선방안</th><td colspan="17"><div class="opts">' + c('plan', ['업무지침 수정', '업무과정 개선', '환자 및 보호자 교육', '직원 교육', '시설보완', '개선계획 없음', '불가항력', '미해당']) + '</div></td></tr>' +
     '<tr><th colspan="3">개선활동 <br>상세 내용</th><td colspan="17">' + a('planDetail', 500, '개선활동 내용을 간결하게 작성해 주세요.') + '</td></tr>' +
-    '<tr><th colspan="3">보고일시</th><td colspan="6">' + dt('reportAt') + '</td><th colspan="2">보고부서</th><td colspan="3">' + sel('dept', BOOT.depts.concat('익명부서'), '부서 선택') + '</td><th colspan="2">작성자</th><td class="sg" id="wr" colspan="4"><span class="later">출력 후 기재</span><span class="sgn">( 서 명 )</span><b class="anw">익명</b></td></tr>';
+    '<tr><th colspan="3">보고일시</th><td colspan="6">' + dt('reportAt') + '</td><th colspan="2">보고부서</th><td colspan="3">' + sel('dept', BOOT.depts.concat('익명부서'), '부서 선택') + '</td><th colspan="2">작성자</th><td class="sg" id="wr" colspan="4"><span id="anonBox" hidden>' + c('anonymous', ['익명 보고']) + '</span><span class="later">출력 후 기재</span><span class="sgn">( 서 명 )</span><b class="anw">익명</b></td></tr>';
 
+  // 사고 등급 줄: 작성 화면에서는 맨 위로 올림(인쇄할 때만 서식 순서 그대로). 등급 고르기 예시는 화면에만 보임
+  (function () {
+    var head = [].slice.call($('form').rows).filter(function (tr) { return /사고 등급/.test(tr.textContent) && tr.querySelector('th[colspan="17"]'); })[0];
+    var last = els('level').filter(function (e) { return e.value === 'Level 5'; })[0].closest('tr');
+    var rows = [head], tr = head;
+    while (tr !== last) { tr = tr.nextElementSibling; rows.push(tr); }
+    var back = last.nextElementSibling, hint = document.createElement('tr');
+    hint.className = 'hint';
+    hint.innerHTML = '<td colspan="20"><b>고르기 어려우면</b> · 환자에게 닿기 전에 막았다 → <b>근접오류</b> (예: 투약 전에 다른 환자의 약임을 발견)<br>· 사고가 났지만 해가 없다 → <b>' + (NOH ? '무해사건' : '위해사건') + ' Level 1</b> · 해가 있다 → <b>Level 2~3</b> · 영구 손상·사망 → <b>적신호사건 Level 4~5</b></td>';
+    head.after(hint); rows.splice(1, 0, hint);
+    var pq = window.matchMedia('print'), printing = false;
+    var place = function () {
+      var tb = head.parentNode, top = !(printing || pq.matches), at = top ? tb.firstElementChild : back;
+      if (top && at === head) return;
+      rows.forEach(function (r) { tb.insertBefore(r, at); });
+    };
+    place();
+    window.addEventListener('beforeprint', function () { printing = true; place(); });
+    window.addEventListener('afterprint', function () { printing = false; place(); });
+    if (pq.addEventListener) pq.addEventListener('change', function () { printing = pq.matches; place(); });
+  })();
   $('fNo').placeholder = '예: ' + (BOOT.prefix || 'PS') + '-' + new Date().getFullYear() + '-0001';
   document.querySelectorAll('.ver').forEach(function (e) {
     e.textContent = '프로그램 버전 ' + BOOT.version;
@@ -339,15 +391,23 @@ function start(boot) {
     // 투약: 유형을 묻고, 대표 원인이 직원 요인이면 세부도 물음
     var kinds = on('kind'), causes = on('cause'), med = kinds.indexOf('투약') >= 0, same = kinds.indexOf('환자확인') >= 0;
     $('md').hidden = !med; if (!med) els('medType')[0].value = '';
-    $('sc').hidden = !(med && (causes.length > 1 ? els('mainCause')[0].value : causes[0]) === '직원 요인'); if ($('sc').hidden) els('staffCause')[0].value = '';
+    $('sc').hidden = !(med && (causes.length > 1 ? els('mainCause')[0].value : causes[0]) === STAFFKEY); if ($('sc').hidden) els('staffCause')[0].value = '';
     // 목록 맨 끝의 익명부서(보고부서)와 밝히지 않음(발생부서)은 근접오류에서만 고를 수 있음
+    // 사고일시 구분: 비우면 확인된 시각. 모름이면 날짜 칸을 비우고 숨김(발견일시가 필수)
+    var unk = on('accidentWhen').indexOf('모름') >= 0; $('atBox').hidden = unk; if (unk) els('accidentAt')[0].value = '';
     var lv0 = on('level')[0];
     ['dept', 'eventDept'].forEach(function (n) {
       var e = els(n)[0], z = e.options[e.options.length - 1];
       z.hidden = z.disabled = !!lv0 && lv0 !== 'Level 0'; if (z.disabled && z.selected) e.value = '';
     });
     // 익명보고(보고부서가 익명부서이거나, 근접오류에서 보고부서를 비움)면 작성자 칸에 '익명'
-    var dv = els('dept')[0].value; $('wr').classList.toggle('an', dv === '익명부서' || (lv0 === 'Level 0' && !dv));
+    // 익명 보고 체크(작성자 칸): 근접오류에서만 보임. 보고부서를 비우거나 익명부서면 자동으로 체크하고 잠금
+    var ab = els('anonymous')[0], l0 = lv0 === 'Level 0', dv = els('dept')[0].value, byDept = l0 && (!dv || dv === '익명부서');
+    $('anonBox').hidden = !l0; $('wr').classList.toggle('l0', l0);
+    if (!l0) { ab.checked = false; ab.disabled = false; delete ab.dataset.auto; }
+    else if (byDept) { ab.checked = true; ab.disabled = true; ab.dataset.auto = '1'; }
+    else if (ab.dataset.auto) { ab.checked = false; ab.disabled = false; delete ab.dataset.auto; }
+    $('wr').classList.toggle('an', dv === '익명부서' || (l0 && ab.checked));
     $('mainTip').hidden = !(med && same);
     $('medTip').hidden = !(els('medType')[0].value === '환자확인 오류' && !same);
   }
@@ -367,8 +427,12 @@ function start(boot) {
     document.querySelectorAll('[data-t]').forEach(function (s) {
       var n = s.getAttribute('data-t'), v = d[n] || '';
       s.textContent = /At$/.test(n) ? (v ? kdate(v) : '20   년   월   일   시   분') : v;
+      if (n === 'accidentAt' && (d.accidentWhen || []).indexOf('추정') >= 0 && v) s.textContent += ' (추정)';
+      if (n === 'accidentAt' && (d.accidentWhen || []).indexOf('모름') >= 0) { s.textContent = '모름 (발견일시 기준)'; v = 'x'; }
+      s.classList.toggle('nil', !String(v).trim());   // 적지 않은 칸은 연하게, 적은 내용은 진하게
     });
     document.querySelectorAll('.inl .txt').forEach(function (s) { if (!s.textContent) s.textContent = '            '; });
+    ['causeDetail', 'planDetail'].forEach(function (n) { els(n)[0].closest('td').classList.toggle('void', !String(d[n] || '').trim()); });
     place(d); $('paper').classList.add('done');
     document.querySelectorAll('#form input').forEach(function (e) { e.tabIndex = -1; });
     $('noText').textContent = '접수번호 ' + no;
@@ -381,14 +445,15 @@ function start(boot) {
   }
 
   function check(d) {
-    var need = ['patientType', 'accidentAt', 'place', 'kind', 'level', 'content', 'eventDept', 'reportAt'];
+    var need = ['patientType', d.accidentWhen.indexOf('모름') >= 0 ? 'foundAt' : 'accidentAt', 'place', 'kind', 'level', 'content', 'eventDept', 'reportAt'];
     if (d.place === '기타') need.push('placeEtc');
     if (d.kind.indexOf('기타') >= 0) need.push('kindEtc');
     if (d.kind.length > 1) need.push('mainKind');
     if (d.cause.length > 1) need.push('mainCause');
     // 위해사건은 모든 항목 필수 (방문객은 진단명 제외). 적신호사건은 24시간 안에 보고하도록 상세 원인과 개선 항목만 선택 입력
     if (d.level && d.level !== 'Level 0') {
-      need.push('age', 'sex', 'foundAt', 'cause', 'conscious', 'activity', 'doctor', 'explain', 'action', 'result', 'dept');
+      need.push('age', 'sex', 'foundAt', 'cause', 'conscious', 'doctor', 'explain', 'action', 'result', 'dept');
+      if (ACT) need.push('activity');
       if (d.kind.indexOf('낙상') >= 0) need.push('fallType');
       if (d.kind.indexOf('투약') >= 0) need.push('medType');
       if (!$('sc').hidden) need.push('staffCause');
@@ -410,9 +475,9 @@ function start(boot) {
     }
     return null;
   }
-  // 근접오류를 고르면 담당의보고와 사고결과를 미해당으로 채우고, 다른 등급으로 바꾸면 자동으로 채운 것만 지움
+  // 근접오류를 고르면 담당의보고·중재활동·사고결과·개선방안을 미해당으로 채우고, 다른 등급으로 바꾸면 자동으로 채운 것만 지움
   function preset(level) {
-    ['doctor', 'result'].forEach(function (n) {
+    ['doctor', 'action', 'result', 'plan'].forEach(function (n) {
       var e = els(n), na = e.filter(function (x) { return x.value === '미해당'; })[0];
       if (level === 'Level 0') { if (!e.some(function (x) { return x.checked; })) { na.checked = true; auto[n] = true; } }
       else if (auto[n]) { na.checked = false; auto[n] = false; }
@@ -464,7 +529,7 @@ function start(boot) {
     if (saving) { msg('임시저장이 끝난 뒤 다시 눌러 주세요.', true); return; }
     var d = read(), miss = check(d);
     mark(miss);
-    if (miss.length) { msg('필수 항목을 입력해 주세요: ' + miss.map(function (n) { return LABEL[n]; }).join(', '), true); return; }
+    if (miss.length) { msg('빈 칸 ' + miss.length + '개: ' + miss.slice(0, 3).map(function (n) { return LABEL[n]; }).join(', ') + (miss.length > 3 ? ' 외 ' + (miss.length - 3) + '개' : '') + '. 빨간 테두리 칸을 채워 주세요.', true); return; }
     var bad = order(d);
     if (bad) { mark(bad[0]); msg(bad[1] + ' 사고, 발견, 담당의 보고, 보고서 작성 순서로 확인해 주세요.', true); return; }
     if (lines(d.content) + lines(d.causeDetail) + lines(d.planDetail) > MAX_LINES) { mark(['content']); msg('출력하면 2장을 넘습니다. 사고내용, 상세 원인, 개선활동의 줄바꿈이나 내용을 줄여 주세요.', true); return; }
@@ -475,6 +540,8 @@ function start(boot) {
     if (w && w !== warned) { warned = w; $('send').textContent = '그대로 제출'; msg(w, true); return; }
 
     if (d.level === 'Level 0' && !d.dept) d.dept = els('dept')[0].value = '익명부서';
+    // 등급 안내를 본 뒤: 같은 등급으로 다시 누르면 그대로 제출, 등급을 바꿨으면 바뀐 내용으로 다시 점검
+    if (gradeSeen) d.gradeAck = { ok: gradeSeen.level === d.level, from: gradeSeen.level };
     busy = true; $('send').disabled = true; msg('제출하는 중입니다.');
     var off = function () { busy = false; $('send').disabled = false; };
     var run = google.script.run.withSuccessHandler(function (res) {
@@ -485,9 +552,14 @@ function start(boot) {
         $('codeOf').textContent = res.number; $('codeNo').textContent = res.code; $('code').hidden = false;
         msg(d.level === 'Level 0' ? '접수되었습니다. (' + res.number + ') 근접오류는 결재를 생략할 수 있습니다.'
           : window.innerWidth <= 760 ? '접수되었습니다. (' + res.number + ') PC에서 출력해야 하므로 QPS실에 접수번호를 알려 주세요.'
-          : '접수되었습니다. (' + res.number + ') 인쇄한 뒤 등록번호, 환자명, 주치의, 작성자를 적고 서명해 결재를 받으세요.');
+          : '접수되었습니다. (' + res.number + ') 인쇄한 뒤 ' + HAND + ', 작성자를 적고 서명해 결재를 받으세요.');
         if (res.rev) msg(res.rev + '차 수정이 저장되었습니다. (' + res.number + ')' + (d.level === 'Level 0' ? '' : ' 수정본을 다시 인쇄해 결재를 받으세요.'));
         window.scrollTo(0, 0);
+      } else if (res.grade) {
+        gradeSeen = { level: res.level };
+        $('send').textContent = '그대로 제출';
+        msg('사고 등급을 확인해 주세요. ' + res.grade.join(' ') + ' 맞으면 [그대로 제출], 아니면 등급을 고른 뒤 다시 누르세요.', true);
+        mark(['level']);
       } else { msg(res.message, true); if (res.login) gate(res.message); }
     }).withFailureHandler(function () { off(); msg('제출하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. 작성한 내용은 그대로 있습니다.', true); });
     if (edit) run.updateReport(token, requestId, edit.number, edit.code, edit.rev, d);
@@ -519,7 +591,8 @@ function start(boot) {
     draft = ''; changed = false; warnedDraft = ''; clearTimeout(timer); $('dbox').hidden = true; $('keep').hidden = false; opens(true);
     edit = last = null; $('code').hidden = true; $('revText').textContent = '';
     $('fix').hidden = false; $('fix').innerHTML = FIX; $('again').textContent = '새 보고서';
-    number = ''; warned = ''; auto = {}; requestId = newId();
+    number = ''; warned = ''; gradeSeen = null; auto = {}; requestId = newId();
+    document.querySelectorAll('#form td.void').forEach(function (e) { e.classList.remove('void'); });
     write({ reportAt: nowLocal() }); place();
     $('paper').classList.remove('done'); $('pageno').textContent = '';
     document.querySelectorAll('#form input').forEach(function (e) { e.removeAttribute('tabindex'); });
@@ -547,11 +620,11 @@ function start(boot) {
     var link = { kindEtc: ['kind', '기타'], causeEtc: ['cause', '기타'], actionEtc: ['action', '기타'], injury: ['result', '환자의 신체적 손상'], doctorAt: ['doctor', '보고'] }[e.target.name];
     if (link && e.target.value) els(link[0]).forEach(function (x) { if (x.value === link[1]) x.checked = true; });
     if (e.target.name === 'doctor' && e.target.value !== '보고') els('doctorAt')[0].value = '';
-    if (e.target.name === 'level') preset(e.target.value);
+    if (e.target.name === 'level') { preset(e.target.value); if (gradeSeen && !number) $('send').textContent = e.target.value === gradeSeen.level ? '그대로 제출' : label(); }
     if (link) auto[link[0]] = false; else auto[e.target.name] = false;
     // 미해당과 다른 항목은 함께 선택되지 않게 함
     if (e.target.type === 'checkbox' && e.target.checked) els(e.target.name).forEach(function (x) {
-      if (x !== e.target && (e.target.value === '미해당' || x.value === '미해당')) x.checked = false;
+      if (x !== e.target && (e.target.name === 'accidentWhen' || e.target.value === '미해당' || x.value === '미해당')) x.checked = false;   // 추정·모름은 하나만
     });
     place();
   });
@@ -562,39 +635,9 @@ function start(boot) {
   $('dClose').addEventListener('click', function () { $('dask').hidden = true; });
   $('dask').querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); openDraft(); });
   // 저장하지 않은 내용이 있을 때 창을 닫으면 브라우저가 한 번 물어봄
-  // 안드로이드 크롬: 화면 크기가 바뀐 뒤(글자판, 날짜 선택 창, 구글 안내 띠 닫기) 스크롤이 멈추는 문제를 피하려고 스크롤을 다시 잡음
-  var fixes = 0;
-  function rescroll() {
-    var de = document.documentElement, y = window.scrollY;
-    de.style.overflow = 'hidden'; void de.offsetHeight;
-    requestAnimationFrame(function () { de.style.overflow = ''; void de.offsetHeight; window.scrollTo(0, y); fixes++; });
-  }
-  var rsTimer;
-  function rescrollSoon() { clearTimeout(rsTimer); rsTimer = setTimeout(rescroll, 250); }
-  window.addEventListener('resize', rescrollSoon);
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', rescrollSoon);
   // 날짜·목록은 고른 뒤 선택 상태를 풀어 줌. 선택된 채로 남으면 그 칸 위에서 시작한 밀기가 스크롤되지 않음
-  document.addEventListener('change', function (e) { var t = e.target; if (t.type === 'datetime-local' || t.tagName === 'SELECT') { setTimeout(function () { if (document.activeElement === t) t.blur(); }, 0); rescrollSoon(); } });
-  document.addEventListener('focusout', rescrollSoon);
+  document.addEventListener('change', function (e) { var t = e.target; if (t.type === 'datetime-local' || t.tagName === 'SELECT') { setTimeout(function () { if (document.activeElement === t) t.blur(); }, 0); } });
 
-  // 진단 표시 (주소 끝에 ?debug=1). 휴대폰 스크롤 문제를 찾을 때만 씀
-  if (BOOT.debug) (function () {
-    var box = document.createElement('div'), cancels = 0, sizes = 0, moves = 0, y0 = 0, scrolls = 0, prevented = 0, last = '', log = [];
-    box.style.cssText = 'position:fixed;right:4px;top:140px;z-index:99;background:#000d;color:#fff;font:11px/1.35 monospace;padding:4px 6px;border-radius:4px;pointer-events:none;max-width:96%;white-space:pre-wrap';
-    document.body.appendChild(box);
-    var de = document.documentElement, vv = window.visualViewport;
-    function show() {
-      box.textContent = '화면 ' + innerWidth + 'x' + innerHeight + (vv ? ' 확대 ' + vv.scale.toFixed(2) : '') + '\n문서 ' + de.scrollWidth + 'x' + de.scrollHeight + ' 위치 ' + Math.round(scrollY) + ',' + Math.round(scrollX) +
-        '\n터치 ' + last + ' 이동 ' + moves + '회 스크롤 ' + scrolls + '회 막힘 ' + prevented + ' 취소 ' + cancels + '\n크기변경 ' + sizes + '회 재설정 ' + fixes + '회' + (log.length ? '\n최근: ' + log.join(' / ') : '') + '\n글자 ' + getComputedStyle(document.body).fontSize + ' v' + BOOT.version;
-    }
-    addEventListener('touchstart', function (e) { var x = e.target; var a = document.activeElement, p0 = e.touches[0]; last = (x.tagName || '') + (x.name ? '[' + x.name + ']' : '') + (x.id ? '#' + x.id : '') + ' @' + Math.round(p0.clientX) + ',' + Math.round(p0.clientY) + ' 선택:' + (a && a !== document.body ? a.tagName + (a.name ? '[' + a.name + ']' : '') : '없음'); moves = 0; scrolls = 0; prevented = 0; y0 = scrollY; show(); }, { passive: true, capture: true });
-    addEventListener('touchmove', function (e) { moves++; if (e.defaultPrevented) prevented++; show(); }, { passive: true });
-    addEventListener('touchend', function () { var d = Math.round(scrollY - y0); last += ' → ' + d + 'px'; log.unshift(moves + '번 밀어 ' + d + 'px'); log = log.slice(0, 3); show(); }, { passive: true });
-    addEventListener('scroll', function () { scrolls++; show(); }, { passive: true });
-    addEventListener('touchcancel', function () { cancels++; log.unshift(moves + '번 밀다 취소'); log = log.slice(0, 3); show(); }, { passive: true });
-    addEventListener('resize', function () { sizes++; show(); }); setInterval(show, 1000); if (vv) vv.addEventListener('resize', show);
-    show();
-  })();
   window.addEventListener('beforeunload', function (e) { if (changed && !number) { e.preventDefault(); e.returnValue = ''; } });
   $('print').addEventListener('click', function () { window.print(); });
   $('again').addEventListener('click', reset);
@@ -607,7 +650,7 @@ function start(boot) {
 
   $('test').hidden = !BOOT.test;
   if (BOOT.cancel) { $('paper').classList.add('void'); $('void').hidden = false; $('void').textContent = '취소된 보고서 (' + (BOOT.cancelAt ? BOOT.cancelAt + ' ' : '') + '취소, 사유: ' + BOOT.cancel + ')'; }
-  if (BOOT.mode === 'view') { write(BOOT.data); finish(BOOT.data, BOOT.number, BOOT.rev, BOOT.at); msg(BOOT.cancel ? '취소된 보고서입니다. 보관용으로만 인쇄하세요.' : '인쇄한 뒤 등록번호, 환자명, 주치의, 작성자를 적고 서명해 결재를 받으세요.'); }
+  if (BOOT.mode === 'view') { write(BOOT.data); finish(BOOT.data, BOOT.number, BOOT.rev, BOOT.at); msg(BOOT.cancel ? '취소된 보고서입니다. 보관용으로만 인쇄하세요.' : '인쇄한 뒤 ' + HAND + ', 작성자를 적고 서명해 결재를 받으세요.'); }
   else { reset(); gate(); }
 })();
 </script>
