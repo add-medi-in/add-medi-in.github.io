@@ -80,7 +80,7 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
 .txt{display:none;white-space:pre-wrap;overflow-wrap:anywhere}
 .note{font-style:italic;color:var(--hint);font-size:.85em;font-weight:400}
 .foot{text-align:right;margin:.6mm 0 0}
-.sg{text-align:right;background:#f3f4f4}.anw,.sg.an .later,.sg.an .sgn{display:none}.sg.an{text-align:center}.sg.an .anw{display:inline}.later{float:left;color:var(--hint);font-style:italic;font-size:.85em;line-height:1.8}
+.sg{text-align:right;background:#f3f4f4}.anw,.sg.an .later,.sg.an .sgn{display:none}.sg.an{text-align:center}.sg.an .anw{display:inline}#anonBox{float:left}#anonBox .o{margin:0}@media screen{.sg.an #anonBox:not([hidden])~.anw{display:none}}.later{float:left;color:var(--hint);font-style:italic;font-size:.85em;line-height:1.8}
 .cnt{display:block;text-align:right;line-height:1.2}
 /* 제출 후에는 글자로 바꿔서 화면=출력물 */
 .done .f,.done .tip{display:none}
@@ -103,7 +103,7 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
   #top,#top tbody,#top tr,#top td{display:block;width:100%}
   #form,#form tbody{display:block}
   #form colgroup,.blankrow{display:none!important}
-  #form .sg.an.blankrow,#form th.blankrow:has(+ .sg.an){display:table-cell!important}
+  #form .sg.l0.blankrow,#form th.blankrow:has(+ .sg.l0){display:table-cell!important}
   #form tr{display:flex;flex-wrap:wrap;border-top:1px solid #111;border-left:1px solid #111;border-right:1px solid #111}
   #form tr:last-child{border-bottom:1px solid #111}
   #form th,#form td{flex:1 1 100%;border:0;padding:8px 10px}
@@ -124,7 +124,7 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
 @page{size:A4 portrait;margin:10mm}
 @media print{
   #form tr.hint{display:none}
-  #anonBox:not(:has(:checked)){display:none}
+  #anonBox{display:none!important}
   body{background:#fff}
   #bar,#open,#code,#dbox,.gate,.ver{display:none!important}
   #paper{width:190mm;margin:0;padding:0;box-shadow:none}
@@ -201,7 +201,7 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
     <tr class="sign"><td class="blank">출력 후 서명</td><td class="blank">출력 후 서명</td><td class="blank">출력 후 서명</td><td class="blank">출력 후 서명</td></tr>
   </table>
   <table id="form"></table>
-  <p class="note foot">근접오류는 익명보고 가능합니다.<span class="anon"> 보고부서를 비워 두면 익명부서로 접수됩니다. 보고부서를 고르고 '익명 보고'를 체크하면 부서는 남고 작성자만 익명입니다. 발생부서는 '밝히지 않음'을 고를 수 있습니다.</span></p>
+  <p class="note foot">근접오류는 익명보고 가능합니다.<span class="anon"> 작성자 칸의 '익명 보고'를 체크하면 보고부서는 남고 작성자만 익명이 됩니다. 보고부서를 비우면 익명부서로 접수됩니다. 발생부서는 '밝히지 않음'을 고를 수 있습니다.</span></p>
 </main>
 <p class="ver"></p>
 
@@ -299,7 +299,7 @@ function start(boot) {
     '<tr><th colspan="3">사고결과</th><td colspan="17"><div class="opts">' + etc('injury', 'result', '환자의 신체적 손상') + c('result', ['환자의 경제적 손상', '병원의 경제적 손상', '민원 발생', '의료분쟁', '업무 지연', '미해당']) + '</div></td></tr>' +
     '<tr><th colspan="3">개선방안</th><td colspan="17"><div class="opts">' + c('plan', ['업무지침 수정', '업무과정 개선', '환자 및 보호자 교육', '직원 교육', '시설보완', '개선계획 없음', '불가항력', '미해당']) + '</div></td></tr>' +
     '<tr><th colspan="3">개선활동 <br>상세 내용</th><td colspan="17">' + a('planDetail', 500, '개선활동 내용을 간결하게 작성해 주세요.') + '</td></tr>' +
-    '<tr><th colspan="3">보고일시</th><td colspan="6">' + dt('reportAt') + '</td><th colspan="2">보고부서</th><td colspan="3">' + sel('dept', BOOT.depts.concat('익명부서'), '부서 선택') + '<span id="anonBox">' + c('anonymous', ['익명 보고']) + '</span></td><th colspan="2">작성자</th><td class="sg" id="wr" colspan="4"><span class="later">출력 후 기재</span><span class="sgn">( 서 명 )</span><b class="anw">익명</b></td></tr>';
+    '<tr><th colspan="3">보고일시</th><td colspan="6">' + dt('reportAt') + '</td><th colspan="2">보고부서</th><td colspan="3">' + sel('dept', BOOT.depts.concat('익명부서'), '부서 선택') + '</td><th colspan="2">작성자</th><td class="sg" id="wr" colspan="4"><span id="anonBox" hidden>' + c('anonymous', ['익명 보고']) + '</span><span class="later">출력 후 기재</span><span class="sgn">( 서 명 )</span><b class="anw">익명</b></td></tr>';
 
   // 사고 등급 줄: 작성 화면에서는 맨 위로 올림(인쇄할 때만 서식 순서 그대로). 등급 고르기 예시는 화면에만 보임
   (function () {
@@ -390,8 +390,13 @@ function start(boot) {
       z.hidden = z.disabled = !!lv0 && lv0 !== 'Level 0'; if (z.disabled && z.selected) e.value = '';
     });
     // 익명보고(보고부서가 익명부서이거나, 근접오류에서 보고부서를 비움)면 작성자 칸에 '익명'
-    var nm = !!lv0 && lv0 !== 'Level 0'; $('anonBox').hidden = nm; if (nm) els('anonymous')[0].checked = false;
-    var dv = els('dept')[0].value; $('wr').classList.toggle('an', dv === '익명부서' || (lv0 === 'Level 0' && (!dv || els('anonymous')[0].checked)));
+    // 익명 보고 체크(작성자 칸): 근접오류에서만 보임. 보고부서를 비우거나 익명부서면 자동으로 체크하고 잠금
+    var ab = els('anonymous')[0], l0 = lv0 === 'Level 0', dv = els('dept')[0].value, byDept = l0 && (!dv || dv === '익명부서');
+    $('anonBox').hidden = !l0; $('wr').classList.toggle('l0', l0);
+    if (!l0) { ab.checked = false; ab.disabled = false; delete ab.dataset.auto; }
+    else if (byDept) { ab.checked = true; ab.disabled = true; ab.dataset.auto = '1'; }
+    else if (ab.dataset.auto) { ab.checked = false; ab.disabled = false; delete ab.dataset.auto; }
+    $('wr').classList.toggle('an', dv === '익명부서' || (l0 && ab.checked));
     $('mainTip').hidden = !(med && same);
     $('medTip').hidden = !(els('medType')[0].value === '환자확인 오류' && !same);
   }
