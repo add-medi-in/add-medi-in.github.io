@@ -94,7 +94,8 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
 .done #anonBox{display:none!important}.done .sg.an .anw{display:inline!important}
 /* 제출 후(=출력물): 고르지 않은 항목은 모두 연하게, 비워 둔 상세 원인·개선활동 상세 내용은 칸 전체에 취소선 */
 .done .o input:not(:checked)+span{color:#9aa3a7}.done .o input:not(:checked){border-color:#aab2b5}
-.done td.void{position:relative}.done td.void::after{content:"";position:absolute;left:6px;right:6px;top:50%;border-top:1.2px solid #333}
+.done .txt{font-weight:700;color:#000}.done .txt.nil{font-weight:400;color:#9aa3a7}
+.done td.void{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cline x1='0' y1='100' x2='100' y2='0' stroke='%23333' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .done .blank{color:transparent;background:#fff}.done .sg{background:#fff}.done .later,.done .anon{display:none}
 .ver{margin:10px auto;text-align:center;color:#5b6669;font-size:12px}.ver a{color:var(--act);font-weight:700;margin-left:10px}
 /* 휴대폰 */
@@ -424,6 +425,7 @@ function start(boot) {
     document.querySelectorAll('[data-t]').forEach(function (s) {
       var n = s.getAttribute('data-t'), v = d[n] || '';
       s.textContent = /At$/.test(n) ? (v ? kdate(v) : '20   년   월   일   시   분') : v;
+      s.classList.toggle('nil', !String(v).trim());   // 적지 않은 칸은 연하게, 적은 내용은 진하게
     });
     document.querySelectorAll('.inl .txt').forEach(function (s) { if (!s.textContent) s.textContent = '            '; });
     ['causeDetail', 'planDetail'].forEach(function (n) { els(n)[0].closest('td').classList.toggle('void', !String(d[n] || '').trim()); });
