@@ -107,7 +107,7 @@ details ol{padding-left:18px;margin:6px 0 0}details li{margin-bottom:6px}
 .dl .d{width:250px;white-space:normal}.dl .g{width:120px}.dl .o{width:130px}.dl tr.off td,.dl tr.off .name{color:var(--sub)}.dl tr.off .name{font-weight:400}
 .chg{margin:4px 0;padding-left:18px;font-size:14px}.rq td{vertical-align:top}.rq .s{width:110px}
 .pv{margin-top:6px;font-size:14px;background:var(--soft);border-radius:6px;padding:8px 10px}.pv:empty{display:none}.pv p{margin:0 0 4px}.pv p:last-child{margin:0}.warn{color:var(--red)}
-.row2{display:flex;gap:6px;flex-wrap:wrap}.f .row2 select{width:auto;flex:1 1 180px}.f .row2 select[hidden]{display:none}
+.row2{display:flex;gap:6px;flex-wrap:wrap}.pts{display:flex;flex-wrap:wrap;gap:4px 14px}.pts label{display:flex;gap:5px;align-items:center;font-size:14px;white-space:nowrap;color:var(--ink)}.f .pts input{width:18px;flex:none;padding:0}.mx{overflow-x:auto;margin-top:12px}.mx table{min-width:100%}.mx th{font-size:13px;color:var(--sub);font-weight:400;text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.mx td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}.mx td.p{font-weight:700;white-space:nowrap}.mx .st{font-size:13px;padding:3px 7px}dialog.wide{width:900px}.f .row2 select{width:auto;flex:1 1 180px}.f .row2 select[hidden]{display:none}
 @media(max-width:760px){.dv thead{display:none}.dv tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.dv td{border:0;padding:0}.dv td.wide{grid-column:1/3}}
 .mcat{display:none}
 @media(max-width:760px){.mcat{display:inline}header,nav,.tools,main{padding-left:14px;padding-right:14px}.notice{margin-left:14px;margin-right:14px}.me{margin-left:0;width:100%}nav button{padding:9px 8px}.tools input,.tools select{flex:1 1 130px;width:auto}
@@ -182,13 +182,15 @@ function days(a){return Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(B.toda
 function left(x){var n=days(x.due);return n===0?'오늘':n>0?n+'일 남음':(-n)+'일 지남'}
 function plus(s,n){var d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 function nm(m){return B.cfg.names[String(m).toLowerCase()]||m}
-function what(x){return x.extra?x.title:x.year+'년 '+x.slot}
+function what(x){return (x.extra?x.title:x.year+'년 '+x.slot)+(x.part&&x.part!==B.dept?' · '+x.part:'')}
+function docIn(d){return (!F.owner||d.owner===F.owner||d.helper===F.owner||(d.parts||[]).indexOf(F.owner)>=0)&&(!F.cat||d.cat===F.cat)&&(!F.q||(d.name+' '+d.std+' '+d.cat).toLowerCase().indexOf(F.q.toLowerCase())>=0)}
+function grp(d){return (d.parts||[]).length&&(!B.dept||B.dept===d.owner)&&(!F.owner||F.owner===d.owner)}
 function jo(w,t){w=String(w||'');var c=w.charCodeAt(w.length-1),h=c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0,p=t.split('/');return w+(p.length<2?p[0]:h?p[0]:p[1])}
 var FL={use:'사용',cat:'대분류',name:'서류명',std:'인증기준',kind:'작성구분',cycle:'관리주기',slots:'회차',owner:'담당',detail:'상세내용',note:'비고',fopt:'파일 올리기',helper:'챙기는 부서'},FK=Object.keys(FL),FO={'예':'올림','암호':'암호 건 파일만','아니오':'안 올림'},RQ=null,FU='';
 function docVals(d){var o={};FK.forEach(function(k){o[k]=d[k]==null?'':d[k]});return o}
 var CLIP='<svg class="clip" viewBox="0 0 16 16" role="img" aria-label="파일 있음"><path d="M13.5 7.2 8 12.7a3.2 3.2 0 0 1-4.6-4.5l5.9-6a2.1 2.1 0 0 1 3 3l-5.8 5.9a1 1 0 0 1-1.5-1.5l5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 function chip(x,label){var m=MARK[x.view],late=x.late;if(x.check&&!label)label=x.view==='완료'?'확인':x.view;return '<button class="st '+(late?'kL':m[1])+'" data-open="'+esc(x.key)+'" title="'+esc(doc(x.docId).name+' · '+what(x)+' · 기한 '+x.due+' · '+x.view+(late?' · 기한 지남':'')+(x.files.length?' · 파일 '+x.files.length+'개':''))+'"><b aria-hidden="true">'+m[0]+'</b>'+esc(label||x.view)+(x.files.length?CLIP:'')+'</button>'}
-function pass(x){var d=doc(x.docId);return (!F.owner||x.owner===F.owner||d.helper===F.owner)&&(!F.cat||d.cat===F.cat)&&(!F.q||(d.name+' '+x.title+' '+d.std+' '+d.cat).toLowerCase().indexOf(F.q.toLowerCase())>=0)}
+function pass(x){var d=doc(x.docId);return (!F.owner||x.owner===F.owner||d.helper===F.owner||x.host===F.owner)&&(!F.cat||d.cat===F.cat)&&(!F.q||(d.name+' '+x.title+' '+d.std+' '+d.cat).toLowerCase().indexOf(F.q.toLowerCase())>=0)}
 function byDue(a,b){return a.due<b.due?-1:a.due>b.due?1:a.docId<b.docId?-1:1}
 function uniq(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
 
@@ -259,19 +261,26 @@ function year(){
   var Y=F.year,H='',cat='',cols=[];for(var m=1;m<=12;m++)cols.push([Y,m]);cols.push([Y+1,1]);
   var all=B.items.filter(function(x){return x.year===Y&&!x.extra&&!x.check}),done=0,na=0;all.forEach(function(x){if(x.view==='완료')done++;if(x.view==='해당 없음')na++});
   B.docs.filter(function(d){return d.on&&(!F.cat||d.cat===F.cat)}).forEach(function(d){
-    var its=B.items.filter(function(x){return x.docId===d.id&&x.year===Y});
-    if(!pass({docId:d.id,title:'',owner:d.owner})&&!its.some(pass))return;
+    var its=B.items.filter(function(x){return x.docId===d.id&&x.year===Y}),G=grp(d);
+    if(!docIn(d)&&!its.some(pass))return;
+    if((d.parts||[]).length&&!G)its=its.filter(pass);
     var g=(B.dept||F.owner?'':d.owner+' · ')+d.cat;if(g!==cat){cat=g;H+='<tr class="cat"><td colspan="15">'+esc(cat)+'</td></tr>'}
-    H+='<tr><td class="t"><button class="name" data-doc="'+esc(d.id)+'">'+esc(d.name)+'</button>'+(d.check?' <button class="btn mini" data-doc="'+esc(d.id)+'">기간 확인</button>':'')+'</td><td>'+esc(d.std)+'</td>';
-    if(d.adhoc)H+='<td class="ad" colspan="13"><span class="sub">'+esc(d.cycle)+(its.length?' · '+its.length+'건 ':' · 추가한 건 없음')+'</span> '+its.sort(byDue).map(function(x){return chip(x,x.title)}).join('')+'</td>';
+    H+='<tr><td class="t"><button class="name" data-doc="'+esc(d.id)+'">'+esc(d.name)+'</button>'+(G?' <span class="sub">'+d.parts.length+'개 부서</span>':'')+(d.check?' <button class="btn mini" data-doc="'+esc(d.id)+'">'+(G?'부서별 보기':'기간 확인')+'</button>':'')+'</td><td>'+esc(d.std)+'</td>';
+    if(d.adhoc)H+='<td class="ad" colspan="13"><span class="sub">'+esc(d.cycle)+(its.length?' · '+its.length+'건 ':' · 추가한 건 없음')+'</span> '+its.sort(byDue).map(function(x){return chip(x,x.title+(G&&x.part?' · '+x.part:''))}).join('')+'</td>';
     else H+=cols.map(function(c,i){
       var here=its.filter(function(x){var y=+x.due.slice(0,4),m=+x.due.slice(5,7);return i===12?y>Y:i===0?y<Y||(y===Y&&m===1):y===c[0]&&m===c[1]}).sort(byDue);
-      return '<td class="'+(B.today.slice(0,7)===c[0]+'-'+('0'+c[1]).slice(-2)?'now':'')+'">'+here.map(function(x){return (x.any&&x.due===x.plan?'<span class="any">연중</span>':'')+chip(x,x.check&&x.view==='완료'?'확인':SHORT[x.view])}).join('')+'</td>'}).join('');
+      var td='<td class="'+(B.today.slice(0,7)===c[0]+'-'+('0'+c[1]).slice(-2)?'now':'')+'">';
+      if(G){var gs={},ord=[];here.forEach(function(x){if(!gs[x.slot]){gs[x.slot]=[];ord.push(x.slot)}gs[x.slot].push(x)});return td+ord.map(function(k){return (gs[k][0].any?'<span class="any">연중</span>':'')+sumChip(gs[k],d)}).join('')+'</td>'}
+      return td+here.map(function(x){return (x.any&&x.due===x.plan?'<span class="any">연중</span>':'')+chip(x,x.check&&x.view==='완료'?'확인':SHORT[x.view])}).join('')+'</td>'}).join('');
     H+='</tr>'});
   var leg=Object.keys(MARK).map(function(k){return '<span class="st '+MARK[k][1]+'"><b>'+MARK[k][0]+'</b>'+k+'</span>'}).join('')+'<span class="st kL"><b>○</b>기한 지남</span><span class="st k5">'+CLIP+'파일 있음</span>';
   var sum='정기 서류 '+all.length+'회차 중 완료 '+done+', 해당 없음 '+na+', 남음 '+(all.length-done-na);
   return '<div class="phead"><h1>'+esc(B.cfg.hospital+' '+(B.cfg.title||'서류 현황판'))+' ('+Y+'년 기준)</h1><p>'+sum+' · 출력일 '+B.today+'</p></div><p class="hint">'+sum+'. 1월에 내는 전년도 최종보고서와 4분기 보고서는 "익년 1월" 칸에 있습니다.</p><div class="legend">'+leg+'</div>'+
    (H?'<div class="year"><table><thead><tr><th class="t">서류</th><th class="w">기준</th>'+cols.map(function(c,i){return '<th>'+(i===12?'익년 1월':c[1]+'월')+'</th>'}).join('')+'</tr></thead><tbody>'+H+'</tbody></table></div>':'<p class="empty">조건에 맞는 서류가 없습니다.</p>')+reviews(Y)}
+/** 참여 부서 서류의 한 회차를 묶은 표시: 완료 부서 수/전체 */
+function sumChip(list,d){var done=list.filter(function(x){return x.view==='완료'||x.view==='해당 없음'}).length,late=list.some(function(x){return x.late}),all=done===list.length;
+  var cls=all?'k4':late?'kL':list.some(function(x){return x.view==='보완 필요'})?'k3':list.some(function(x){return x.view==='검수 요청'})?'k2':list.some(function(x){return x.state})?'k1':'';
+  return '<button class="st '+cls+'" data-doc="'+esc(d.id)+'" title="'+esc(d.name+' · '+list[0].year+'년 '+list[0].slot+' · '+list.length+'개 부서 중 '+done+' 완료'+(late?' · 기한 지난 부서 있음':''))+'"><b aria-hidden="true">'+(all?'●':late?'!':'◐')+'</b>'+done+'/'+list.length+'</button>'}
 function reviews(Y){
   var o={};B.docs.forEach(function(d,i){o[d.id]=i});
   var a=B.items.filter(function(x){return x.year===Y&&x.review&&pass(x)}).sort(function(p,q){return o[p.docId]-o[q.docId]||byDue(p,q)});
@@ -285,19 +294,19 @@ window.addEventListener('afterprint',function(){document.body.classList.remove('
 var SHORT={'시작 전':'예정','작성 중':'작성','검수 요청':'검수','보완 필요':'보완','완료':'완료','해당 없음':'제외','미확인':'미확인'};
 
 function adhoc(){
-  var ds=B.docs.filter(function(d){return d.on&&d.adhoc&&pass({docId:d.id,title:'',owner:F.owner?d.owner:''})});
+  var ds=B.docs.filter(function(d){return d.on&&d.adhoc&&docIn(d)});
   return '<p class="hint">정해진 달 없이 발령, 입사, 변경처럼 일이 생길 때 만드는 서류입니다. 생길 때마다 건을 추가하세요. 환자정보는 적지 않습니다.</p>'+(ds.length?'<table class="list"><thead><tr><th>서류</th><th class="g">대분류</th><th class="o">주기</th><th>추가한 건</th><th class="s"></th></tr></thead><tbody>'+ds.map(function(d){
-    var its=B.items.filter(function(x){return x.docId===d.id}).sort(byDue).reverse();
-    return '<tr><td class="m"><button class="name" data-doc="'+esc(d.id)+'">'+esc(d.name)+'</button></td><td class="g">'+esc(d.cat)+'</td><td class="o">'+esc(d.cycle)+'</td><td class="d" style="white-space:normal;width:auto">'+(its.length?its.map(function(x){return chip(x,x.title)}).join(' '):'<span class="sub">없음</span>')+'</td><td class="s"><button class="btn" data-add="'+esc(d.id)+'">건 추가</button></td></tr>'}).join('')+'</tbody></table>':'<p class="empty">조건에 맞는 서류가 없습니다.</p>')}
+    var G=grp(d),its=B.items.filter(function(x){return x.docId===d.id&&(G||!(d.parts||[]).length||pass(x))}).sort(byDue).reverse();
+    return '<tr><td class="m"><button class="name" data-doc="'+esc(d.id)+'">'+esc(d.name)+'</button>'+(G?' <span class="sub">'+d.parts.length+'개 부서</span>':'')+'</td><td class="g">'+esc(d.cat)+'</td><td class="o">'+esc(d.cycle)+'</td><td class="d" style="white-space:normal;width:auto">'+(its.length?its.map(function(x){return chip(x,x.title+(G&&x.part?' · '+x.part:''))}).join(' '):'<span class="sub">없음</span>')+'</td><td class="s">'+(G?'<button class="btn" data-doc="'+esc(d.id)+'">부서별 보기</button>':'<button class="btn" data-add="'+esc(d.id)+'">건 추가</button>')+'</td></tr>'}).join('')+'</tbody></table>':'<p class="empty">조건에 맞는 서류가 없습니다.</p>')}
 
 function info(d){var past=[d.y24?'2024년 '+d.y24:'',d.y25?'2025년 '+d.y25:''].filter(Boolean).join(', ')||'기록 없음';
-  var r=[['서류ID',d.id],['기준',d.std],['주기',d.cycle],['작성구분',d.kind],['담당',d.owner+(d.helper?' (챙기는 부서: '+d.helper+')':'')],['상세',d.detail],['비고',d.note],['지난 실적',past]];
+  var r=[['서류ID',d.id],['기준',d.std],['주기',d.cycle],['작성구분',d.kind],['담당',d.owner+((d.parts||[]).length?' 주관':'')+(d.helper?' (챙기는 부서: '+d.helper+')':'')],['참여 부서',(d.parts||[]).join(', ')],['상세',d.detail],['비고',d.note],['지난 실적',past]];
   return '<div class="info"><dl>'+r.filter(function(x){return x[1]}).map(function(x){return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'}).join('')+'</dl><div class="acts" style="margin-top:8px">'+(B.dept?'<button class="btn" type="button" data-ask="'+esc(d.id)+'">목록 수정 요청</button>':'<button class="btn" type="button" data-edit="'+esc(d.id)+'">서류 고치기</button>')+'</div></div>'}
 function fields(x,extra){
   var own=uniq(B.cfg.owners.concat(x.owner));
   return '<div class="f">'+(extra?'<label for="i_title">제목</label><input id="i_title" maxlength="80" required value="'+esc(x.title)+'" placeholder="예) 2027년 1월 임시회의">':'')+
    '<span class="lb">상태</span><div class="states" role="radiogroup" aria-label="상태">'+B.states.map(function(s){return '<label><input type="radio" name="state" value="'+s+'"'+((x.state||'시작 전')===s?' checked':'')+'><span>'+s+'</span></label>'}).join('')+'</div>'+
-   (B.dept?'<span class="lb">담당</span><div>'+esc(x.owner)+'<input type="hidden" id="i_owner" value="'+esc(x.owner)+'"></div>':'<label for="i_owner">담당</label><select id="i_owner">'+own.map(function(o){return '<option'+(o===x.owner?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>')+
+   (B.dept||x.part?'<span class="lb">담당</span><div>'+esc(x.owner)+'<input type="hidden" id="i_owner" value="'+esc(x.owner)+'"></div>':'<label for="i_owner">담당</label><select id="i_owner">'+own.map(function(o){return '<option'+(o===x.owner?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>')+
    '<label for="i_due">기한</label><input type="date" id="i_due" required value="'+esc(x.due)+'">'+
    '<label for="i_done" class="dn">완료일</label><input class="dn" type="date" id="i_done" max="'+B.today+'" value="'+esc(x.done)+'">'+
    '<label for="i_place">보관 위치</label><input id="i_place" maxlength="200" value="'+esc(x.place)+'" placeholder="예) 7장 바인더, 공유폴더 이름">'+
@@ -365,7 +374,7 @@ function docsView(){
    (B.dept?'서류를 누르면 목록 수정을 요청할 수 있습니다. '+esc(jo(B.cfg.lead,'이/가'))+' 승인하면 바뀝니다. 목록에 없는 서류는 [새 서류 요청]을 누르세요.':'서류를 누르면 고칠 수 있습니다. 서류는 지우지 않고 사용을 "꺼 둠"으로 바꿉니다. 이미 적은 기록이 서류ID에 묶여 있기 때문입니다.')+
    ' 쓰는 서류 '+on+'종, 꺼 둔 서류 '+(ds.length-on)+'종.</p>'+
    (ds.length?'<table class="list dl"><thead><tr><th>서류</th><th class="o">담당</th><th class="d">회차</th><th class="g">파일 올리기</th><th class="s">사용</th></tr></thead><tbody>'+ds.map(function(d){
-    return '<tr class="'+(d.on?'':'off')+'"><td class="m"><button class="name" data-'+(B.dept?'ask':'edit')+'="'+esc(d.id)+'">'+esc(d.name)+'</button> <span class="sub">'+esc(d.id+' · '+d.cat+(d.std?' · '+d.std:''))+'</span></td><td class="o">'+esc(d.owner)+(d.helper?'<br><span class="sub">챙김 '+esc(d.helper)+'</span>':'')+'</td><td class="d">'+esc(d.slots)+(d.cycle?' <span class="sub">('+esc(d.cycle)+')</span>':'')+'</td><td class="g">'+esc(FO[d.fopt]||d.fopt||'-')+'</td><td class="s"><span class="st '+(d.on?'k4':'k5')+'">'+(d.on?'씀':'꺼 둠')+'</span></td></tr>'}).join('')+'</tbody></table>':'<p class="empty">조건에 맞는 서류가 없습니다.</p>')+'</section>';
+    return '<tr class="'+(d.on?'':'off')+'"><td class="m"><button class="name" data-'+(B.dept?'ask':'edit')+'="'+esc(d.id)+'">'+esc(d.name)+'</button> <span class="sub">'+esc(d.id+' · '+d.cat+(d.std?' · '+d.std:''))+'</span></td><td class="o">'+esc(d.owner)+((d.parts||[]).length?'<br><span class="sub">참여 '+d.parts.length+'개 부서</span>':'')+(d.helper?'<br><span class="sub">챙김 '+esc(d.helper)+'</span>':'')+'</td><td class="d">'+esc(d.slots)+(d.cycle?' <span class="sub">('+esc(d.cycle)+')</span>':'')+'</td><td class="g">'+esc(FO[d.fopt]||d.fopt||'-')+'</td><td class="s"><span class="st '+(d.on?'k4':'k5')+'">'+(d.on?'씀':'꺼 둠')+'</span></td></tr>'}).join('')+'</tbody></table>':'<p class="empty">조건에 맞는 서류가 없습니다.</p>')+'</section>';
 }
 function chg(r){var a=r.change.after||{},bf=r.change.before||{};
   if(r.kind==='새 서류')return '<li>'+esc([a.cat,a.slots,a.cycle,'파일 '+(FO[a.fopt]||a.fopt),a.use==='예'?'씀':'꺼 둠'].filter(Boolean).join(' · '))+'</li>';
@@ -383,7 +392,7 @@ function reqsBlock(){
 function myReqs(){
   if(!B.reqReady)return '';var a=B.reqs||[];if(!a.length)return '';var w=a.filter(function(r){return r.state==='요청'}).length;
   return '<section><h2>보낸 요청 <span class="n">'+a.length+'건</span></h2><p class="hint">기다리는 요청 '+w+'건. '+esc(jo(B.cfg.lead,'이/가'))+' 승인하면 목록이 바뀌고, 반려하면 이유가 여기에 나옵니다.</p><table class="list rq"><tbody>'+a.map(reqRow).join('')+'</tbody></table></section>'}
-function newVals(){return{use:'예',cat:F.cat||'',name:'',std:'',kind:'',cycle:'',slots:'수시',owner:B.dept||F.owner||B.cfg.lead||B.cfg.owners[0],detail:'',note:'',fopt:'예',helper:''}}
+function newVals(){return{use:'예',cat:F.cat||'',name:'',std:'',kind:'',cycle:'',slots:'수시',owner:B.dept||F.owner||B.cfg.lead||B.cfg.owners[0],detail:'',note:'',fopt:'예',helper:'',part:''}}
 function docForm(v,mode){
   var own=B.cfg.owners,cats=uniq(B.docs.map(function(d){return d.cat})).sort(),p=preOf(v.slots),mon=(String(v.slots).match(/^연 1회:(\d{1,2})월$/)||[])[1]||'12';
   function rad(n,list){return '<div class="states" role="radiogroup" aria-label="'+FL[n]+'">'+list.map(function(x){return '<label><input type="radio" name="e_'+n+'" value="'+x[0]+'"'+(v[n]===x[0]?' checked':'')+'><span>'+x[1]+'</span></label>'}).join('')+'</div>'}
@@ -399,32 +408,41 @@ function docForm(v,mode){
    '<label for="e_pre" class="top">회차</label><div><div class="row2"><select id="e_pre" aria-label="자주 쓰는 회차"><option value="">직접 입력</option>'+PRE.map(function(x){return '<option value="'+esc(x[0])+'"'+(x[0]===p?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select><select id="e_mon" aria-label="달"'+(p==='@'?'':' hidden')+'>'+mm+'</select></div>'+
    '<input id="e_slots" maxlength="200" aria-label="회차 규칙" style="margin-top:6px"><div class="sub" style="margin-top:4px">직접 적을 때: 계획:1월, 결과:12월 · 최종:익년1월 · 검토:2027.05.01/2년</div><div id="e_pv" class="pv" role="status"></div></div>'+
    (mode==='dept'?'<span class="lb">담당</span><div>'+esc(v.owner)+(v.helper?' (챙기는 부서: '+esc(v.helper)+')':'')+'<div class="sub">담당을 바꿔야 하면 요청 사유에 적어 주세요.</div></div>':
-    '<label for="e_owner">담당</label><select id="e_owner">'+ops(uniq(own.concat(v.owner)),v.owner)+'</select><label for="e_helper">챙기는 부서</label><select id="e_helper"><option value="">없음</option>'+ops(own,v.helper)+'</select>')+
+    '<label for="e_owner">담당</label><select id="e_owner">'+ops(uniq(own.concat(v.owner)),v.owner)+'</select><label for="e_helper">챙기는 부서</label><select id="e_helper"><option value="">없음</option>'+ops(own,v.helper)+'</select>'+
+    '<span class="lb top">참여 부서</span><div><div class="pts" id="e_parts"><label><input type="checkbox" value="전체"'+(v.part==='전체'?' checked':'')+'> 전체</label>'+own.map(function(o){var on=v.part!=='전체'&&split(v.part).indexOf(o)>=0;return '<label><input type="checkbox" value="'+esc(o)+'"'+(on?' checked':'')+(v.part==='전체'?' disabled':'')+'> '+esc(o)+'</label>'}).join('')+'</div><div class="sub" style="margin-top:4px">여러 부서가 같은 서류를 따로 낼 때 고릅니다. 담당은 주관 부서가 되고, 고른 부서마다 회차가 따로 생깁니다. 주관 부서도 내야 하면 함께 고르세요.</div></div>')+
+   (mode==='dept'&&v.part?'<span class="lb">참여 부서</span><div>'+esc(v.part)+'</div>':'')+
    '<span class="lb">파일 올리기</span>'+rad('fopt',[['예','올림'],['암호','암호 건 파일만'],['아니오','안 올림']])+
    '<label for="e_detail" class="top">상세내용</label><textarea id="e_detail" maxlength="1000"></textarea>'+
    '<label for="e_note" class="top">비고</label><textarea id="e_note" maxlength="1000"></textarea></div>'}
+function split(t){return String(t||'').split(',').map(function(x){return x.trim()}).filter(Boolean)}
+function partOf(D,v0){var b=$('#e_parts',D);if(!b)return v0.part||'';var al=$('input[value="전체"]',b);if(al.checked)return '전체';return $$('input:checked',b).map(function(x){return x.value}).join(', ')}
 function fillForm(D,v){['name','cat','std','kind','cycle','slots','detail','note'].forEach(function(k){$('#e_'+k,D).value=v[k]||''})}
 function readForm(D,v0){var o={};FK.forEach(function(k){o[k]=v0[k]});['name','cat','std','kind','cycle','slots','detail','note'].forEach(function(k){o[k]=$('#e_'+k,D).value.trim()});
-  var u=$('[name=e_use]:checked',D),f=$('[name=e_fopt]:checked',D);o.use=u?u.value:'';o.fopt=f?f.value:'';if($('#e_owner',D)){o.owner=$('#e_owner',D).value;o.helper=$('#e_helper',D).value}return o}
+  var u=$('[name=e_use]:checked',D),f=$('[name=e_fopt]:checked',D);o.use=u?u.value:'';o.fopt=f?f.value:'';if($('#e_owner',D)){o.owner=$('#e_owner',D).value;o.helper=$('#e_helper',D).value}o.part=partOf(D,v0);return o}
 function pvHtml(r,use){
   if(r.error)return '<p class="warn">'+esc(r.error)+'</p>';
   var h=use==='아니오'?'<p>꺼 두면 현황판에 나오지 않습니다. 이미 적은 기록은 시트에 남고, 다시 켜면 나옵니다.</p>':'';
   if(r.kind==='adhoc')h+='<p>수시 서류입니다. 일이 생길 때마다 [건 추가]로 적습니다.</p>';
   else if(r.kind==='check')h+='<p>기록지 월별 확인 서류입니다. 기한 없이, 확인한 기간의 달만 "확인"으로 표시합니다.</p>';
-  else{var by={};r.list.forEach(function(x){(by[x.year]=by[x.year]||[]).push(x.slot+' '+x.due)});h+=Object.keys(by).length?'<p>'+Object.keys(by).map(function(y){return '<b>'+y+'년</b> '+esc(by[y].join(', '))}).join('<br>')+'</p>':'<p>올해와 다음 해에는 회차가 없습니다.</p>'}
+  else{var by={};r.list.forEach(function(x){(by[x.year]=by[x.year]||[]).push(x.slot+' '+x.due)});if(r.parts)h+='<p>참여 '+r.parts+'개 부서가 회차마다 따로 냅니다.</p>';h+=Object.keys(by).length?'<p>'+Object.keys(by).map(function(y){return '<b>'+y+'년</b> '+esc(by[y].join(', '))}).join('<br>')+'</p>':'<p>올해와 다음 해에는 회차가 없습니다.</p>'}
   if(r.lostN)h+='<p class="warn">이 회차로 바꾸면 이미 적은 기록 '+r.lostN+'건이 현황판에서 빠집니다: '+esc(r.lost.map(function(x){return x.year+'년 '+x.slot+'('+(x.state||'기록')+')'}).join(', '))+(r.lostN>r.lost.length?' 외':'')+'. 기록은 시트에 남고, 회차를 되돌리면 다시 나옵니다.</p>';
   return h}
 function wireSlots(D,id){
   var pre=$('#e_pre',D),mon=$('#e_mon',D),inp=$('#e_slots',D),pv=$('#e_pv',D),t,last='';
   function use(){var u=$('[name=e_use]:checked',D);return u?u.value:'예'}
-  function show(){var s=inp.value.trim(),k=s+'|'+use();if(k===last)return;last=k;
+  function pt(){return partOf(D,{part:''})}
+  function ow(){return $('#e_owner',D)?$('#e_owner',D).value:null}
+  function show(){var s=inp.value.trim(),k=s+'|'+use()+'|'+pt()+'|'+ow();if(k===last)return;last=k;
     if(!s){pv.innerHTML='<p class="warn">회차를 적어 주세요.</p>';return}
     pv.innerHTML='<p class="sub">회차를 확인하는 중입니다.</p>';
-    call('apiDocPreview',{id:id||'',slots:s}).then(function(r){if(last===k)pv.innerHTML=pvHtml(r,use())}).catch(function(e){if(last===k)pv.innerHTML='<p class="warn">'+esc(e.message)+'</p>'})}
+    var q={id:id||'',slots:s};if($('#e_parts',D)){q.part=pt();q.owner=ow()}
+    call('apiDocPreview',q).then(function(r){if(last===k)pv.innerHTML=pvHtml(r,use())}).catch(function(e){if(last===k)pv.innerHTML='<p class="warn">'+esc(e.message)+'</p>'})}
   pre.onchange=function(){if(pre.value==='@')inp.value='연 1회:'+mon.value+'월';else if(pre.value)inp.value=pre.value;mon.hidden=pre.value!=='@';show()};
   mon.onchange=function(){inp.value='연 1회:'+mon.value+'월';show()};
   inp.oninput=function(){pre.value=preOf(inp.value.trim());mon.hidden=pre.value!=='@';last='';pv.innerHTML='<p class="sub">회차를 확인하는 중입니다.</p>';clearTimeout(t);t=setTimeout(show,500)};
   $$('[name=e_use]',D).forEach(function(r){r.onchange=function(){last='';show()}});
+  if($('#e_parts',D))$$('#e_parts input',D).forEach(function(c){c.onchange=function(){if(c.value==='전체')$$('#e_parts input',D).forEach(function(x){if(x!==c){x.disabled=c.checked;if(c.checked)x.checked=false}});show()}});
+  if($('#e_owner',D))$('#e_owner',D).onchange=show;
   show()}
 /** 저장: 회차를 바꿔 빠지는 기록이 있으면 한 번 더 묻습니다. */
 function run2(D,go,ok){var b=$$('button',D),e=$('.err',D);b.forEach(function(x){x.disabled=true});e.style.color='var(--sub)';e.textContent='저장하는 중입니다. 목록을 다시 불러오느라 시간이 조금 걸립니다.';D.dataset.busy='1';
@@ -531,7 +549,7 @@ function wire(D){function s(){var on=$('[name=state]:checked',D).value==='완료
 function vals(D){return{title:$('#i_title')?$('#i_title').value:'',state:$('[name=state]:checked',D).value,owner:$('#i_owner').value,due:$('#i_due').value,done:$('#i_done').value,place:$('#i_place').value,memo:$('#i_memo').value,review:$('#i_review')?$('#i_review').value:''}}
 function openItem(k){
   var x=item(k),d=doc(x.docId),D=$('#dlg');
-  D.innerHTML='<form novalidate><h2 id="dt">'+esc(d.name)+'</h2><div class="sub">'+esc(d.cat+' · '+(x.extra?x.title:x.year+'년 '+x.slot)+(x.plan&&x.plan!==x.due?' · 원래 기한 '+x.plan:''))+'</div>'+fields(x,x.extra)+
+  D.innerHTML='<form novalidate><h2 id="dt">'+esc(d.name)+'</h2><div class="sub">'+esc(d.cat+' · '+(x.extra?x.title:x.year+'년 '+x.slot)+(x.part?' · '+x.part:'')+(x.plan&&x.plan!==x.due?' · 원래 기한 '+x.plan:''))+'</div>'+fields(x,x.extra)+
    '<p class="err" role="alert"></p><div class="acts"><button class="btn main" type="submit">저장</button><button class="btn" type="button" data-close>닫기</button>'+(x.extra?'<button class="btn bad right" type="button" id="cancel">이 건 취소</button>':'')+'</div><div class="files" id="files"></div>'+info(d)+
    '<details id="hist"><summary>변경 이력'+(x.at?' (마지막 '+esc(x.at.slice(0,16))+')':'')+'</summary><div class="hl"></div></details></form>';
   wire(D);wireFiles(D,x,d);
@@ -542,53 +560,73 @@ function openItem(k){
   $('#hist').ontoggle=function(){if(!this.open)return;var h=$('.hl',this);h.textContent='불러오는 중';call('apiHistory',k).then(function(r){h.innerHTML=r.length?'<ol>'+r.map(function(i){return '<li>'+esc(i.at)+' · '+esc(i.who)+'<br>'+esc(i.what)+'</li>'}).join('')+'</ol>':'아직 변경 이력이 없습니다.'}).catch(function(e){h.textContent=e.message})};
   D.showModal();
 }
-function openAdd(id){
-  var d=doc(id),D=$('#dlg');
-  D.innerHTML='<form novalidate><h2 id="dt">건 추가</h2><div class="sub">'+esc(d.cat+' · '+d.name)+'</div>'+fields({title:'',state:'시작 전',owner:d.owner,due:B.today,done:'',place:'',memo:''},true)+'<p class="err" role="alert"></p><div class="acts"><button class="btn main" type="submit">추가</button><button class="btn" type="button" data-close>닫기</button></div>'+info(d)+'</form>';
+function openAdd(id,part){
+  var d=doc(id),D=$('#dlg'),ps=d.parts||[];
+  if(ps.length&&!part){if(B.dept&&ps.indexOf(B.dept)>=0)part=B.dept;else return openParts(d)}
+  D.innerHTML='<form novalidate><h2 id="dt">건 추가</h2><div class="sub">'+esc(d.cat+' · '+d.name+(part?' · '+part:''))+'</div>'+fields({title:'',state:'시작 전',owner:part||d.owner,part:part||'',due:B.today,done:'',place:'',memo:''},true)+'<p class="err" role="alert"></p><div class="acts"><button class="btn main" type="submit">추가</button><button class="btn" type="button" data-close>닫기</button></div>'+info(d)+'</form>';
   wire(D);
   $('form',D).onsubmit=function(e){e.preventDefault();save(D,function(){var v=vals(D);v.docId=id;return call('apiAdd',v)},function(r){put(r);body();openItem(r.key);say('건을 추가했습니다. 이어서 파일을 올릴 수 있습니다.')})};
   if(!D.open)D.showModal();$('#i_title').focus();
 }
 function checks(){
-  var ds=B.docs.filter(function(d){return d.on&&d.check&&pass({docId:d.id,title:'',owner:d.owner})});if(!ds.length)return '';
-  var lm=plus(B.today.slice(0,8)+'01',-1).slice(0,7),last={};B.items.forEach(function(x){if(x.check&&x.state==='완료'){var k=x.due.slice(0,7);if(!last[x.docId]||last[x.docId]<k)last[x.docId]=k}});
-  var miss=ds.filter(function(d){return !last[d.id]||last[d.id]<lm});
+  var ds=B.docs.filter(function(d){return d.on&&d.check&&docIn(d)});if(!ds.length)return '';
+  var lm=plus(B.today.slice(0,8)+'01',-1).slice(0,7),last={},lp={};B.items.forEach(function(x){if(x.check&&x.state==='완료'&&pass(x)){var k=x.due.slice(0,7),q=x.docId+'|'+(x.part||'');if(!last[x.docId]||last[x.docId]<k)last[x.docId]=k;if(!lp[q]||lp[q]<k)lp[q]=k}});
+  function okp(d){return d.parts.filter(function(p){return lp[d.id+'|'+p]>=lm}).length}
+  var miss=ds.filter(function(d){return grp(d)?okp(d)<d.parts.length:!last[d.id]||last[d.id]<lm});
   return '<section><details'+(B.dept?' open':'')+'><summary><h2 style="display:inline-flex">기록지 월별 확인 <span class="n">'+ds.length+'종</span></h2></summary><p class="hint">매일·매주 쓰는 기록지입니다. 기한은 없고, 확인한 기간을 넣으면 그 달들이 "확인"으로 표시됩니다. 지난달('+lm.replace('-','년 ')+'월)까지 확인하지 않은 것 '+miss.length+'종.</p>'+
-   '<table class="list"><thead><tr><th>서류</th><th class="g">대분류</th><th class="d">마지막 확인</th><th class="s"></th></tr></thead><tbody>'+ds.map(function(d){return '<tr><td class="m"><button class="name" data-doc="'+esc(d.id)+'">'+esc(d.name)+'</button><span class="mcat sub"> · '+esc(d.cat)+'</span></td><td class="g">'+esc(d.cat)+'</td><td class="d">'+(last[d.id]?esc(last[d.id].replace('-','년 '))+'월':'<span class="sub">없음</span>')+'</td><td class="s"><button class="btn" data-doc="'+esc(d.id)+'">기간 확인</button></td></tr>'}).join('')+'</tbody></table></details></section>'}
-function openCheck(id){
-  var d=doc(id),D=$('#dlg'),lm=plus(B.today.slice(0,8)+'01',-1).slice(0,7),its=B.items.filter(function(x){return x.docId===id&&x.check}).sort(byDue).reverse();
-  D.innerHTML='<form novalidate><h2 id="dt">'+esc(d.name)+'</h2><div class="sub">'+esc(d.cat+' · 기록지 월별 확인')+'</div>'+
+   '<table class="list"><thead><tr><th>서류</th><th class="g">대분류</th><th class="d">마지막 확인</th><th class="s"></th></tr></thead><tbody>'+ds.map(function(d){return '<tr><td class="m"><button class="name" data-doc="'+esc(d.id)+'">'+esc(d.name)+'</button><span class="mcat sub"> · '+esc(d.cat)+'</span></td><td class="g">'+esc(d.cat)+'</td><td class="d">'+(grp(d)?okp(d)+'/'+d.parts.length+'개 부서 지난달까지 확인':last[d.id]?esc(last[d.id].replace('-','년 '))+'월':'<span class="sub">없음</span>')+'</td><td class="s"><button class="btn" data-doc="'+esc(d.id)+'">'+(grp(d)?'부서별 보기':'기간 확인')+'</button></td></tr>'}).join('')+'</tbody></table></details></section>'}
+function openCheck(id,part){
+  var d=doc(id),D=$('#dlg'),ps=d.parts||[],lm=plus(B.today.slice(0,8)+'01',-1).slice(0,7);
+  if(ps.length&&!part){if(B.dept&&ps.indexOf(B.dept)>=0)part=B.dept;else return openParts(d)}
+  var its=B.items.filter(function(x){return x.docId===id&&x.check&&(!part||x.part===part)}).sort(byDue).reverse();
+  D.innerHTML='<form novalidate><h2 id="dt">'+esc(d.name)+'</h2><div class="sub">'+esc(d.cat+' · 기록지 월별 확인'+(part?' · '+part:''))+'</div>'+
    '<div class="f"><label for="c_from">확인한 기간</label><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="month" id="c_from" value="'+lm+'" max="'+B.today.slice(0,7)+'" style="width:auto"> ~ <input type="month" id="c_to" value="'+lm+'" max="'+B.today.slice(0,7)+'" style="width:auto"></div>'+
    '<span class="lb">결과</span><div class="states" role="radiogroup" aria-label="결과"><label><input type="radio" name="cst" value="완료" checked><span>확인 완료</span></label><label><input type="radio" name="cst" value="보완 필요"><span>보완 필요</span></label></div>'+
    '<label for="c_memo" class="top">메모</label><textarea id="c_memo" maxlength="500" placeholder="빠진 날짜, 서명 누락 등. 환자정보는 적지 않습니다."></textarea>'+
    (B.dept||!B.reviewReady?'':'<label for="c_review" class="top">검수 메모</label><textarea id="c_review" maxlength="1000" placeholder="인쇄물에 나오는 검수 의견입니다."></textarea>')+'</div>'+
    '<p class="err" role="alert"></p><div class="acts"><button class="btn main" type="submit">기간 확인 저장</button><button class="btn" type="button" data-close>닫기</button></div>'+
    (its.length?'<div class="files"><h3>확인한 달 '+its.length+'개</h3><div>'+its.map(function(x){return chip(x,x.year+'년 '+x.slot+' '+(x.view==='완료'?'확인':x.view))}).join(' ')+'</div></div>':'')+info(d)+'</form>';
-  $('form',D).onsubmit=function(e){e.preventDefault();save(D,function(){return call('apiCheck',{docId:id,from:$('#c_from').value,to:$('#c_to').value,state:$('[name=cst]:checked',D).value,memo:$('#c_memo').value,review:$('#c_review')?$('#c_review').value:''})},function(r){r.forEach(put);body();say(r.length+'개월을 '+(r[0]&&r[0].state==='완료'?'확인':'보완 필요')+'으로 표시했습니다.')})};
+  $('form',D).onsubmit=function(e){e.preventDefault();save(D,function(){return call('apiCheck',{docId:id,part:part||'',from:$('#c_from').value,to:$('#c_to').value,state:$('[name=cst]:checked',D).value,memo:$('#c_memo').value,review:$('#c_review')?$('#c_review').value:''})},function(r){r.forEach(put);body();say(r.length+'개월을 '+(r[0]&&r[0].state==='완료'?'확인':'보완 필요')+'으로 표시했습니다.')})};
   if(!D.open)D.showModal();
 }
 function openDoc(id){
+  if(grp(doc(id)))return openParts(doc(id));
   if(doc(id).check)return openCheck(id);
   var d=doc(id),D=$('#dlg'),its=B.items.filter(function(x){return x.docId===id}).sort(byDue);
   D.innerHTML='<div class="in"><h2 id="dt">'+esc(d.name)+'</h2><div class="sub">'+esc(d.cat)+'</div>'+info(d)+'<table class="list" style="margin-top:12px"><tbody>'+its.map(function(x){return '<tr class="'+(x.late?'late':'')+'"><td class="m">'+esc(what(x))+'</td><td class="d">'+x.due+'</td><td class="s">'+chip(x)+'</td></tr>'}).join('')+'</tbody></table><div class="acts" style="margin-top:14px"><button class="btn" data-add="'+esc(id)+'">건 추가</button><button class="btn" data-close>닫기</button></div></div>';
+  D.showModal();
+}
+/** 참여 부서 서류: 부서별 제출 현황표 */
+function openParts(d){
+  var D=$('#dlg'),Y=F.year||Number(B.today.slice(0,4)),ps=d.parts,lm=plus(B.today.slice(0,8)+'01',-1).slice(0,7),H='',its=B.items.filter(function(x){return x.docId===d.id});
+  function mine(p){return its.filter(function(x){return x.part===p})}
+  if(d.adhoc){H='<table><thead><tr><th>부서</th><th>추가한 건</th><th></th></tr></thead><tbody>'+ps.map(function(p){var a=mine(p).sort(byDue).reverse();return '<tr><td class="p">'+esc(p)+'</td><td>'+(a.length?a.map(function(x){return chip(x,x.title)}).join(' '):'<span class="sub">없음</span>')+'</td><td><button class="btn mini" data-addp="'+esc(d.id+'|'+p)+'">건 추가</button></td></tr>'}).join('')+'</tbody></table>'}
+  else if(d.check){H='<table><thead><tr><th>부서</th><th>마지막 확인</th><th>최근 확인</th><th></th></tr></thead><tbody>'+ps.map(function(p){var a=mine(p).sort(byDue).reverse(),l=a.filter(function(x){return x.state==='완료'})[0];return '<tr><td class="p">'+esc(p)+'</td><td'+(l&&l.due.slice(0,7)>=lm?'':' class="warn"')+'>'+(l?esc(l.due.slice(0,7).replace('-','년 '))+'월':'없음')+'</td><td>'+a.slice(0,3).map(function(x){return chip(x,x.slot+' '+(x.view==='완료'?'확인':x.view))}).join(' ')+'</td><td><button class="btn mini" data-chk="'+esc(d.id+'|'+p)+'">기간 확인</button></td></tr>'}).join('')+'</tbody></table>'}
+  else{var ys=its.filter(function(x){return x.year===Y}),sl=[];ys.sort(byDue).forEach(function(x){if(sl.indexOf(x.slot)<0)sl.push(x.slot)});
+    H='<table><thead><tr><th>부서</th>'+sl.map(function(k){return '<th>'+esc(k)+'</th>'}).join('')+'</tr></thead><tbody>'+ps.map(function(p){return '<tr><td class="p">'+esc(p)+'</td>'+sl.map(function(k){var x=ys.filter(function(i){return i.part===p&&i.slot===k})[0];return '<td>'+(x?chip(x,SHORT[x.view]):'')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
+    var tot=ys.length,dn=ys.filter(function(x){return x.view==='완료'||x.view==='해당 없음'}).length,lt=ys.filter(function(x){return x.late}).length;H='<p class="hint" style="margin-top:10px">'+Y+'년 '+tot+'회차 중 완료 '+dn+(lt?', <span class="warn">기한 지남 '+lt+'</span>':'')+'. 칸을 누르면 그 부서 기록을 열어 고치거나 검수 메모를 남길 수 있습니다.</p>'+H}
+  D.className='wide';D.innerHTML='<div class="in"><h2 id="dt">'+esc(d.name)+'</h2><div class="sub">'+esc(d.cat+' · 주관 '+d.owner+' · 참여 '+ps.length+'개 부서'+(d.adhoc||d.check?'':' · '+Y+'년 기준'))+'</div><div class="mx">'+H+'</div>'+info(d)+'<div class="acts" style="margin-top:14px"><button class="btn" data-close>닫기</button></div></div>';
   D.showModal();
 }
 function save(D,go,ok){var b=$$('button',D),e=$('.err',D);b.forEach(function(x){x.disabled=true});e.textContent='저장하는 중입니다.';e.style.color='var(--sub)';
   go().then(function(r){D.close();ok(r)}).catch(function(x){b.forEach(function(y){y.disabled=false});e.style.color='';e.textContent=x.message;e.scrollIntoView({block:'nearest'})})}
 
 document.addEventListener('click',function(e){
-  var t=e.target.closest('[data-v],[data-open],[data-doc],[data-add],[data-close],[data-edit],[data-ask],[data-rq],[data-rc]');if(!t)return;
+  var t=e.target.closest('[data-v],[data-open],[data-doc],[data-add],[data-close],[data-edit],[data-ask],[data-rq],[data-rc],[data-chk],[data-addp]');if(!t)return;
   var s=t.dataset,D=$('#dlg');
   if(s.v){V=s.v;draw();return}
   if(s.rc)return cancelReq(s.rc,t);
   if(D.open&&D.dataset.busy)return;
   if('close' in s){D.close();return}
   if(D.open)D.close();
+  D.className='';
   if(s.open)openItem(s.open);else if(s.doc)openDoc(s.doc);else if(s.add)openAdd(s.add);
+  else if(s.chk){var c=s.chk.split('|');openCheck(c[0],c.slice(1).join('|'))}else if(s.addp){var a=s.addp.split('|');openAdd(a[0],a.slice(1).join('|'))}
   else if(s.edit)openEdit(s.edit);else if(s.ask)openAsk(s.ask);
   else if(s.rq){var q=(RQ&&RQ.wait||[]).filter(function(x){return x.id===s.rq})[0];if(q)openEdit(q.kind==='새 서류'?'':q.doc,q)}
 });
 $('#dlg').addEventListener('cancel',function(e){if(this.dataset.busy)e.preventDefault()});
+$('#dlg').addEventListener('close',function(){this.className=''});
 load().catch(fail);
 })();
 </script>
