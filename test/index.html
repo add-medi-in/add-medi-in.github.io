@@ -153,7 +153,7 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
 </form></div>
 
 <div id="ask" class="gate" hidden><form>
-  <h1>제출한 보고서 수정</h1>
+  <h1>제출한 보고서 열기</h1>
   <div><label for="fNo">접수번호</label>
   <input id="fNo" autocomplete="off" placeholder="" required>
   <label for="fCode">수정번호 (제출할 때 나온 숫자 6자리)</label>
@@ -412,7 +412,7 @@ function start(boot) {
     $('medTip').hidden = !(els('medType')[0].value === '환자확인 오류' && !same);
   }
   function msg(s, bad) { $('msg').textContent = s; $('msg').className = bad === true ? 'bad' : bad || ''; }
-  var FIX = '제출한 보고서 수정<small>제출 후 · 접수번호와 수정번호 필요</small>';
+  var FIX = '제출한 보고서 열기<small>인쇄·수정 · 접수번호와 수정번호 필요</small>';
   // 수정 단추는 쓰기 전에는 '전에 쓴 보고서' 줄에, 제출 뒤에는 위 안내줄에 둠
   function opens(on) { $('open').hidden = !on; if (on) $('open').firstElementChild.appendChild($('fix')); else $('again').before($('fix')); }
   function grow(e) { e.style.height = 'auto'; e.style.height = e.scrollHeight + 'px'; }
@@ -551,7 +551,7 @@ function start(boot) {
         finish(d, res.number, res.rev, res.at);
         $('codeOf').textContent = res.number; $('codeNo').textContent = res.code; $('code').hidden = false;
         msg(d.level === 'Level 0' ? '접수되었습니다. (' + res.number + ') 근접오류는 결재를 생략할 수 있습니다.'
-          : window.innerWidth <= 760 ? '접수되었습니다. (' + res.number + ') PC에서 출력해야 하므로 QPS실에 접수번호를 알려 주세요.'
+          : window.innerWidth <= 760 ? '접수되었습니다. (' + res.number + ') PC에서 \'제출한 보고서 열기\'로 열어 인쇄한 뒤 결재를 받으세요.'
           : '접수되었습니다. (' + res.number + ') 인쇄한 뒤 ' + HAND + ', 작성자를 적고 서명해 결재를 받으세요.');
         if (res.rev) msg(res.rev + '차 수정이 저장되었습니다. (' + res.number + ')' + (d.level === 'Level 0' ? '' : ' 수정본을 다시 인쇄해 결재를 받으세요.'));
         window.scrollTo(0, 0);
@@ -583,6 +583,22 @@ function start(boot) {
       $('noText').textContent = '접수번호 ' + res.number + ' 수정 중';
       $('send').textContent = label(); $('fix').hidden = $('keep').hidden = true; opens(false); $('again').hidden = false; $('again').textContent = '수정 취소';
       msg('고칠 내용을 바꾼 뒤 수정 제출을 눌러 주세요.');
+    }).withFailureHandler(function () { fail('연결하지 못했습니다. 다시 시도해 주세요.'); }).openReport(token, no, code);
+  }
+  // 제출한 보고서를 출력 화면으로 엶 (휴대폰으로 낸 보고서를 PC에서 인쇄). 고칠 때는 '수정'
+  function openView(no, code) {
+    var fail = function (m) { $('fErr').textContent = m; $('fErr').hidden = false; $('fBtn').disabled = false; };
+    $('fBtn').disabled = true;
+    google.script.run.withSuccessHandler(function (res) {
+      if (!res.ok) { fail(res.message); if (res.login) { $('ask').hidden = true; gate(res.message); } return; }
+      $('fBtn').disabled = false; $('ask').hidden = true;
+      reset();
+      write(res.data); place(res.data);
+      last = { number: res.number, code: code, rev: res.rev };
+      finish(res.data, res.number, res.rev, res.at);
+      window.scrollTo(0, 0);
+      msg(res.data.level === 'Level 0' ? '근접오류는 결재를 생략할 수 있습니다. 고칠 때는 \'수정\'을 누르세요.'
+        : '인쇄한 뒤 ' + HAND + ', 작성자를 적고 서명해 결재를 받으세요. 고칠 때는 \'수정\'을 누르세요.');
     }).withFailureHandler(function () { fail('연결하지 못했습니다. 다시 시도해 주세요.'); }).openReport(token, no, code);
   }
   function label() { return edit ? '수정 제출' : '제출'; }
@@ -646,7 +662,7 @@ function start(boot) {
     $('fErr').hidden = true; $('fWarn').hidden = !changed; $('fCode').value = ''; $('ask').hidden = false; $('fNo').focus();
   });
   $('fClose').addEventListener('click', function () { $('ask').hidden = true; });
-  $('ask').querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); $('fErr').hidden = true; openEdit($('fNo').value.trim(), $('fCode').value.trim()); });
+  $('ask').querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); $('fErr').hidden = true; openView($('fNo').value.trim(), $('fCode').value.trim()); });
 
   $('test').hidden = !BOOT.test;
   if (BOOT.cancel) { $('paper').classList.add('void'); $('void').hidden = false; $('void').textContent = '취소된 보고서 (' + (BOOT.cancelAt ? BOOT.cancelAt + ' ' : '') + '취소, 사유: ' + BOOT.cancel + ')'; }
