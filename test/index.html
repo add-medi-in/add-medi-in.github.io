@@ -91,6 +91,10 @@ textarea.f{display:block;resize:none;overflow:hidden;min-height:11mm;border:0}
 .done .txt{display:inline}
 .done td>.txt.area{display:block;min-height:9mm}
 .done label.o,.done .o input{cursor:default;pointer-events:none}
+.done #anonBox{display:none!important}.done .sg.an .anw{display:inline!important}
+/* 제출 후(=출력물): 고르지 않은 항목은 모두 연하게, 비워 둔 상세 원인·개선활동 상세 내용은 칸 전체에 취소선 */
+.done .o input:not(:checked)+span{color:#9aa3a7}.done .o input:not(:checked){border-color:#aab2b5}
+.done td.void{position:relative}.done td.void::after{content:"";position:absolute;left:6px;right:6px;top:50%;border-top:1.2px solid #333}
 .done .blank{color:transparent;background:#fff}.done .sg{background:#fff}.done .later,.done .anon{display:none}
 .ver{margin:10px auto;text-align:center;color:#5b6669;font-size:12px}.ver a{color:var(--act);font-weight:700;margin-left:10px}
 /* 휴대폰 */
@@ -422,6 +426,7 @@ function start(boot) {
       s.textContent = /At$/.test(n) ? (v ? kdate(v) : '20   년   월   일   시   분') : v;
     });
     document.querySelectorAll('.inl .txt').forEach(function (s) { if (!s.textContent) s.textContent = '            '; });
+    ['causeDetail', 'planDetail'].forEach(function (n) { els(n)[0].closest('td').classList.toggle('void', !String(d[n] || '').trim()); });
     place(d); $('paper').classList.add('done');
     document.querySelectorAll('#form input').forEach(function (e) { e.tabIndex = -1; });
     $('noText').textContent = '접수번호 ' + no;
@@ -581,6 +586,7 @@ function start(boot) {
     edit = last = null; $('code').hidden = true; $('revText').textContent = '';
     $('fix').hidden = false; $('fix').innerHTML = FIX; $('again').textContent = '새 보고서';
     number = ''; warned = ''; gradeSeen = null; auto = {}; requestId = newId();
+    document.querySelectorAll('#form td.void').forEach(function (e) { e.classList.remove('void'); });
     write({ reportAt: nowLocal() }); place();
     $('paper').classList.remove('done'); $('pageno').textContent = '';
     document.querySelectorAll('#form input').forEach(function (e) { e.removeAttribute('tabindex'); });
