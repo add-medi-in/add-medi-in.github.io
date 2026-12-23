@@ -104,6 +104,10 @@ details ol{padding-left:18px;margin:6px 0 0}details li{margin-bottom:6px}
 #msg[hidden]{display:none}
 #load{padding:60px 24px;color:var(--sub);text-align:center}
 .dv td{vertical-align:middle}.dv input,.dv select{border:1px solid #b6c5c6;border-radius:6px;padding:5px 8px;background:#fff;max-width:100%}.dv input{width:110px}.dv .acts{margin:0;flex-wrap:nowrap}.dv .btn{min-height:32px;padding:0 10px;font-size:14px}.dv small{display:block;color:var(--sub);font-size:12.5px;line-height:1.35}.url{font-size:12.5px;color:var(--sub);word-break:break-all}.rvro{white-space:pre-line;background:var(--soft);border-radius:6px;padding:8px 10px}.ann{break-after:page;text-align:center;padding-top:10mm}.ann h1{font-size:22pt!important}.ann .qr svg{width:70mm;height:70mm}.ann ol{text-align:left;display:inline-block;font-size:12pt;line-height:1.7;margin-top:6mm}.ann .u{font-size:9pt;color:#444;word-break:break-all}
+.dl .d{width:250px;white-space:normal}.dl .g{width:120px}.dl .o{width:130px}.dl tr.off td,.dl tr.off .name{color:var(--sub)}.dl tr.off .name{font-weight:400}
+.chg{margin:4px 0;padding-left:18px;font-size:14px}.rq td{vertical-align:top}.rq .s{width:110px}
+.pv{margin-top:6px;font-size:14px;background:var(--soft);border-radius:6px;padding:8px 10px}.pv:empty{display:none}.pv p{margin:0 0 4px}.pv p:last-child{margin:0}.warn{color:var(--red)}
+.row2{display:flex;gap:6px;flex-wrap:wrap}.f .row2 select{width:auto;flex:1 1 180px}.f .row2 select[hidden]{display:none}
 @media(max-width:760px){.dv thead{display:none}.dv tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.dv td{border:0;padding:0}.dv td.wide{grid-column:1/3}}
 .mcat{display:none}
 @media(max-width:760px){.mcat{display:inline}header,nav,.tools,main{padding-left:14px;padding-right:14px}.notice{margin-left:14px;margin-right:14px}.me{margin-left:0;width:100%}nav button{padding:9px 8px}.tools input,.tools select{flex:1 1 130px;width:auto}
@@ -118,7 +122,7 @@ body.one #app,body.one #load{display:none!important}body.one #sheet{display:bloc
 <div id="load" role="status">서류 목록을 불러오는 중입니다.</div>
 <div id="app" hidden>
   <header><h1 id="title"></h1><span class="badge">시험용</span><span class="me" id="me"></span></header>
-  <nav aria-label="화면"><button data-v="todo">할 일</button><button data-v="year">연간표</button><button data-v="adhoc">수시 서류</button><button data-v="dev" id="nvdev" hidden>부서·휴대폰</button></nav>
+  <nav aria-label="화면"><button data-v="todo">할 일</button><button data-v="year">연간표</button><button data-v="adhoc">수시 서류</button><button data-v="docs" id="nvdocs">서류 목록</button><button data-v="dev" id="nvdev" hidden>부서·휴대폰</button></nav>
   <div id="notice"></div>
   <div class="tools" id="tools"></div>
   <main id="main"></main>
@@ -179,23 +183,33 @@ function left(x){var n=days(x.due);return n===0?'오늘':n>0?n+'일 남음':(-n)
 function plus(s,n){var d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 function nm(m){return B.cfg.names[String(m).toLowerCase()]||m}
 function what(x){return x.extra?x.title:x.year+'년 '+x.slot}
+function jo(w,t){w=String(w||'');var c=w.charCodeAt(w.length-1),h=c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0,p=t.split('/');return w+(p.length<2?p[0]:h?p[0]:p[1])}
+var FL={use:'사용',cat:'대분류',name:'서류명',std:'인증기준',kind:'작성구분',cycle:'관리주기',slots:'회차',owner:'담당',detail:'상세내용',note:'비고',fopt:'파일 올리기',helper:'챙기는 부서'},FK=Object.keys(FL),FO={'예':'올림','암호':'암호 건 파일만','아니오':'안 올림'},RQ=null,FU='';
+function docVals(d){var o={};FK.forEach(function(k){o[k]=d[k]==null?'':d[k]});return o}
 var CLIP='<svg class="clip" viewBox="0 0 16 16" role="img" aria-label="파일 있음"><path d="M13.5 7.2 8 12.7a3.2 3.2 0 0 1-4.6-4.5l5.9-6a2.1 2.1 0 0 1 3 3l-5.8 5.9a1 1 0 0 1-1.5-1.5l5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 function chip(x,label){var m=MARK[x.view],late=x.late;if(x.check&&!label)label=x.view==='완료'?'확인':x.view;return '<button class="st '+(late?'kL':m[1])+'" data-open="'+esc(x.key)+'" title="'+esc(doc(x.docId).name+' · '+what(x)+' · 기한 '+x.due+' · '+x.view+(late?' · 기한 지남':'')+(x.files.length?' · 파일 '+x.files.length+'개':''))+'"><b aria-hidden="true">'+m[0]+'</b>'+esc(label||x.view)+(x.files.length?CLIP:'')+'</button>'}
 function pass(x){var d=doc(x.docId);return (!F.owner||x.owner===F.owner||d.helper===F.owner)&&(!F.cat||d.cat===F.cat)&&(!F.q||(d.name+' '+x.title+' '+d.std+' '+d.cat).toLowerCase().indexOf(F.q.toLowerCase())>=0)}
 function byDue(a,b){return a.due<b.due?-1:a.due>b.due?1:a.docId<b.docId?-1:1}
 function uniq(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
 
-function load(){return call('apiLoad').then(function(b){B=b;if(!F.year)F.year=Number(b.today.slice(0,4));$('#load').hidden=true;$('#app').hidden=false;$('#title').textContent=b.cfg.hospital+(b.dept?' '+b.dept:' QPS')+' 서류 현황판';$('#me').textContent=(b.dept?b.user:nm(b.user))+' · '+b.today;var n=$('#nvdev');n.hidden=!!b.dept||!b.devReady;n.textContent='부서·휴대폰'+(b.devWait?' ('+b.devWait+')':'');if(V==='dev'&&n.hidden)V='todo';draw()})}
+function load(){return call('apiLoad').then(setB)}
+function setB(b){B=b;if(!F.year)F.year=Number(b.today.slice(0,4));$('#load').hidden=true;$('#app').hidden=false;
+  $('#title').textContent=b.cfg.hospital+(b.dept?' '+b.dept:'')+' '+(b.cfg.title||'서류 현황판');
+  $('#me').textContent=nm(b.user)+({master:' · 마스터',lead:' · 총괄'}[b.role]||'')+' · '+b.today;
+  var n=$('#nvdev');n.hidden=!!b.dept||!b.devReady;n.textContent='부서·휴대폰'+(b.devWait?' ('+b.devWait+')':'');
+  $('#nvdocs').textContent='서류 목록'+(!b.dept&&b.reqWait?' ('+b.reqWait+')':'');
+  if(V==='dev'&&n.hidden)V='todo';draw()}
 function fail(e){$('#app').hidden=true;var l=$('#load');l.hidden=false;l.innerHTML='<p>'+esc(e.message)+'</p><button class="btn" onclick="location.reload()">다시 불러오기</button>'}
 
 function draw(){
   $$('nav button').forEach(function(b){if(b.dataset.v===V)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('#notice').innerHTML=B.problems.length?'<div class="notice" role="alert"><strong>시트에서 고칠 곳</strong><ul>'+B.problems.map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ul></div>':'';
+  $('#notice').innerHTML=B.problems.length?'<div class="notice" role="alert"><strong>'+(B.web?'확인할 곳':'시트에서 고칠 곳')+'</strong><ul>'+B.problems.map(function(p){return '<li>'+esc(p)+'</li>'}).join('')+'</ul></div>':'';
   tools();body();
 }
 function opt(list,cur,all){return '<option value="">'+all+'</option>'+list.map(function(x){return '<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>'}).join('')}
 function tools(){
   if(V==='dev'){$('#tools').innerHTML='<span class="right"></span><button class="btn" id="re">새로고침</button>';$('#re').onclick=function(){devView()};return}
+  if(V==='docs')return docTools();
   var on=B.docs.filter(function(d){return d.on}),ys=uniq(B.items.map(function(x){return x.year}).concat(F.year)).sort();
   $('#tools').innerHTML='<input type="search" id="q" placeholder="서류명, 기준번호 찾기" aria-label="서류 찾기" value="'+esc(F.q)+'">'+
    '<select id="fc" aria-label="대분류">'+opt(uniq(on.filter(function(d){return !F.owner||d.owner===F.owner||d.helper===F.owner}).map(function(d){return d.cat})),F.cat,'대분류 전체')+'</select>'+
@@ -210,7 +224,7 @@ function tools(){
   if($('#print'))$('#print').onclick=function(){window.print()};
   $('#re').onclick=function(){var b=this;b.disabled=true;load().then(function(){say('새로 불러왔습니다.')}).catch(function(e){say(e.message);b.disabled=false})};
 }
-function body(){if(V==='dev')return devView();$('#main').innerHTML=V==='todo'?todo():V==='year'?year():adhoc();if(V==='todo')bar()}
+function body(){if(V==='dev')return devView();if(V==='docs')return docsView();$('#main').innerHTML=V==='todo'?todo():V==='year'?year():adhoc();if(V==='todo')bar()}
 
 function table(rows,check){
   return '<table class="list"><thead><tr>'+(check?'<th class="c"><span class="sub">선택</span></th>':'')+'<th>서류</th><th class="g">대분류</th><th class="d">기한</th><th class="o">담당</th><th class="s">상태</th></tr></thead><tbody>'+rows.map(function(x){var d=doc(x.docId);
@@ -256,7 +270,7 @@ function year(){
     H+='</tr>'});
   var leg=Object.keys(MARK).map(function(k){return '<span class="st '+MARK[k][1]+'"><b>'+MARK[k][0]+'</b>'+k+'</span>'}).join('')+'<span class="st kL"><b>○</b>기한 지남</span><span class="st k5">'+CLIP+'파일 있음</span>';
   var sum='정기 서류 '+all.length+'회차 중 완료 '+done+', 해당 없음 '+na+', 남음 '+(all.length-done-na);
-  return '<div class="phead"><h1>'+esc(B.cfg.hospital)+' QPS 서류 현황 ('+Y+'년 기준)</h1><p>'+sum+' · 출력일 '+B.today+'</p></div><p class="hint">'+sum+'. 1월에 내는 전년도 최종보고서와 4분기 보고서는 "익년 1월" 칸에 있습니다.</p><div class="legend">'+leg+'</div>'+
+  return '<div class="phead"><h1>'+esc(B.cfg.hospital+' '+(B.cfg.title||'서류 현황판'))+' ('+Y+'년 기준)</h1><p>'+sum+' · 출력일 '+B.today+'</p></div><p class="hint">'+sum+'. 1월에 내는 전년도 최종보고서와 4분기 보고서는 "익년 1월" 칸에 있습니다.</p><div class="legend">'+leg+'</div>'+
    (H?'<div class="year"><table><thead><tr><th class="t">서류</th><th class="w">기준</th>'+cols.map(function(c,i){return '<th>'+(i===12?'익년 1월':c[1]+'월')+'</th>'}).join('')+'</tr></thead><tbody>'+H+'</tbody></table></div>':'<p class="empty">조건에 맞는 서류가 없습니다.</p>')+reviews(Y)}
 function reviews(Y){
   var o={};B.docs.forEach(function(d,i){o[d.id]=i});
@@ -265,7 +279,7 @@ function reviews(Y){
     return '<tr><td class="t"><button class="name" data-open="'+esc(x.key)+'">'+esc(d.name)+'</button><br><span class="sub">'+esc(d.cat+' · '+what(x))+'</span></td><td class="w">'+esc(x.view+(x.late?' (기한 지남)':''))+'</td><td class="txt">'+esc(x.review)+'</td><td class="by">'+esc(nm(x.reviewer))+'<br>'+esc(x.reviewAt.slice(0,10))+'</td></tr>'}).join('')+'</tbody></table></section>':''}
 function printOne(x){
   var d=doc(x.docId),r=[['서류',d.name],['구분',d.cat+' · 기준 '+d.std],['회차',what(x)],['기한',x.due],['상태',x.view+(x.done?' ('+x.done+')':'')],['파일',x.files.map(function(f){return f.name}).join('\n')],['보관 위치',x.place]];
-  $('#sheet').innerHTML='<h1>QPS 서류 검수 메모</h1><table>'+r.filter(function(i){return i[1]}).map(function(i){return '<tr><th>'+i[0]+'</th><td style="white-space:pre-line">'+esc(i[1])+'</td></tr>'}).join('')+'<tr><th>검수 메모</th><td class="big">'+esc(x.review)+'</td></tr><tr><th>검수자</th><td>'+esc(nm(x.reviewer))+' · '+esc(x.reviewAt.slice(0,16))+'</td></tr></table><p>'+esc(B.cfg.hospital)+' · 출력일 '+B.today+'</p>';
+  $('#sheet').innerHTML='<h1>서류 검수 메모</h1><table>'+r.filter(function(i){return i[1]}).map(function(i){return '<tr><th>'+i[0]+'</th><td style="white-space:pre-line">'+esc(i[1])+'</td></tr>'}).join('')+'<tr><th>검수 메모</th><td class="big">'+esc(x.review)+'</td></tr><tr><th>검수자</th><td>'+esc(nm(x.reviewer))+' · '+esc(x.reviewAt.slice(0,16))+'</td></tr></table><p>'+esc(B.cfg.hospital)+' · 출력일 '+B.today+'</p>';
   document.body.classList.add('one');window.print()}
 window.addEventListener('afterprint',function(){document.body.classList.remove('one')});
 var SHORT={'시작 전':'예정','작성 중':'작성','검수 요청':'검수','보완 필요':'보완','완료':'완료','해당 없음':'제외','미확인':'미확인'};
@@ -277,8 +291,8 @@ function adhoc(){
     return '<tr><td class="m"><button class="name" data-doc="'+esc(d.id)+'">'+esc(d.name)+'</button></td><td class="g">'+esc(d.cat)+'</td><td class="o">'+esc(d.cycle)+'</td><td class="d" style="white-space:normal;width:auto">'+(its.length?its.map(function(x){return chip(x,x.title)}).join(' '):'<span class="sub">없음</span>')+'</td><td class="s"><button class="btn" data-add="'+esc(d.id)+'">건 추가</button></td></tr>'}).join('')+'</tbody></table>':'<p class="empty">조건에 맞는 서류가 없습니다.</p>')}
 
 function info(d){var past=[d.y24?'2024년 '+d.y24:'',d.y25?'2025년 '+d.y25:''].filter(Boolean).join(', ')||'기록 없음';
-  var r=[['기준',d.std],['주기',d.cycle],['작성구분',d.kind],['담당',d.owner+(d.helper?' (챙기는 부서: '+d.helper+')':'')],['상세',d.detail],['비고',d.note],['지난 실적',past]];
-  return '<div class="info"><dl>'+r.filter(function(x){return x[1]}).map(function(x){return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'}).join('')+'</dl></div>'}
+  var r=[['서류ID',d.id],['기준',d.std],['주기',d.cycle],['작성구분',d.kind],['담당',d.owner+(d.helper?' (챙기는 부서: '+d.helper+')':'')],['상세',d.detail],['비고',d.note],['지난 실적',past]];
+  return '<div class="info"><dl>'+r.filter(function(x){return x[1]}).map(function(x){return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'}).join('')+'</dl><div class="acts" style="margin-top:8px">'+(B.dept?'<button class="btn" type="button" data-ask="'+esc(d.id)+'">목록 수정 요청</button>':'<button class="btn" type="button" data-edit="'+esc(d.id)+'">서류 고치기</button>')+'</div></div>'}
 function fields(x,extra){
   var own=uniq(B.cfg.owners.concat(x.owner));
   return '<div class="f">'+(extra?'<label for="i_title">제목</label><input id="i_title" maxlength="80" required value="'+esc(x.title)+'" placeholder="예) 2027년 1월 임시회의">':'')+
@@ -286,7 +300,7 @@ function fields(x,extra){
    (B.dept?'<span class="lb">담당</span><div>'+esc(x.owner)+'<input type="hidden" id="i_owner" value="'+esc(x.owner)+'"></div>':'<label for="i_owner">담당</label><select id="i_owner">'+own.map(function(o){return '<option'+(o===x.owner?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>')+
    '<label for="i_due">기한</label><input type="date" id="i_due" required value="'+esc(x.due)+'">'+
    '<label for="i_done" class="dn">완료일</label><input class="dn" type="date" id="i_done" max="'+B.today+'" value="'+esc(x.done)+'">'+
-   '<label for="i_place">보관 위치</label><input id="i_place" maxlength="200" value="'+esc(x.place)+'" placeholder="예) QPS실 7장 바인더, 공유폴더 이름">'+
+   '<label for="i_place">보관 위치</label><input id="i_place" maxlength="200" value="'+esc(x.place)+'" placeholder="예) 7장 바인더, 공유폴더 이름">'+
    '<label for="i_memo" class="top">메모</label><textarea id="i_memo" maxlength="500" placeholder="진행 상황이나 이유를 적습니다. 환자정보는 적지 않습니다.">'+esc(x.memo)+'</textarea>'+
    (B.dept?(x.review?'<span class="lb top">검수 메모</span><div><div class="rvro">'+esc(x.review)+'</div><div class="sub" style="margin-top:4px">'+esc(x.reviewer)+' · '+esc(x.reviewAt.slice(0,16))+'</div></div>':''):B.reviewReady?'<label for="i_review" class="top">검수 메모</label><div><textarea id="i_review" maxlength="1000" placeholder="인쇄물에 나오는 검수 의견입니다. 환자정보는 적지 않습니다.">'+esc(x.review||'')+'</textarea>'+(x.review?'<div class="sub" style="margin-top:4px">'+esc(nm(x.reviewer))+' · '+esc(x.reviewAt.slice(0,16))+' <button type="button" class="btn" id="one" style="min-height:30px;padding:0 10px;margin-left:6px">이 메모 인쇄</button></div>':'')+'</div>':'')+'</div>'}
 var DV=null;
@@ -294,16 +308,17 @@ function devView(){
   $('#main').innerHTML='<p class="empty">불러오는 중입니다.</p>';
   return call('apiDevices').then(function(r){DV=r;drawDev()}).catch(function(e){$('#main').innerHTML='<p class="err">'+esc(e.message)+'</p>'})}
 function drawDev(){
-  var L=DV.list,w=L.filter(function(d){return d.state==='요청'}),on=L.filter(function(d){return d.state==='승인'}),off=L.filter(function(d){return d.state==='거절'||d.state==='끊음'});
-  B.devWait=w.length;$('#nvdev').textContent='부서·휴대폰'+(w.length?' ('+w.length+')':'');
-  function sel(d){return '<select data-f="dept" aria-label="부서">'+uniq(DV.owners.concat(d.dept)).map(function(o){return '<option'+(o===d.dept?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'}
-  function nmIn(d){return '<input data-f="name" maxlength="20" value="'+esc(d.name)+'" aria-label="이름">'}
-  function row(d,acts){return '<tr data-id="'+esc(d.id)+'"><td>'+sel(d)+'</td><td>'+nmIn(d)+'</td><td><small>'+esc(d.info)+'</small><small>요청 '+esc(d.asked.slice(0,16))+'</small>'+(d.at?'<small>'+esc(d.state+' '+d.at.slice(0,16)+' · '+nm(d.by))+'</small>':'')+(d.last?'<small>마지막 사용 '+esc(d.last.slice(0,16))+'</small>':'')+'</td><td class="wide"><div class="acts">'+acts+'</div></td></tr>'}
+  var L=DV.list,w=L.filter(function(d){return d.state==='요청'}),on=L.filter(function(d){return d.state==='승인'}),off=L.filter(function(d){return d.state==='거절'||d.state==='끊음'}),LD=DV.lead||B.cfg.lead,MS=DV.master!==false;
+  var mw=w.filter(function(d){return MS||d.dept!==LD}).length;B.devWait=mw;$('#nvdev').textContent='부서·휴대폰'+(mw?' ('+mw+')':'');
+  function lock(d){return !MS&&d.dept===LD}
+  function sel(d){return '<select data-f="dept" aria-label="부서"'+(lock(d)?' disabled':'')+'>'+uniq(DV.owners.concat(d.dept)).filter(function(o){return MS||o!==LD||o===d.dept}).map(function(o){return '<option'+(o===d.dept?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'}
+  function nmIn(d){return '<input data-f="name" maxlength="20" value="'+esc(d.name)+'" aria-label="이름"'+(lock(d)?' disabled':'')+'>'}
+  function row(d,acts){if(lock(d))acts='<span class="sub">총괄부서 기기는 마스터만 처리합니다.</span>';return '<tr data-id="'+esc(d.id)+'"><td>'+sel(d)+'</td><td>'+nmIn(d)+'</td><td><small>'+esc(d.info)+'</small><small>요청 '+esc(d.asked.slice(0,16))+'</small>'+(d.at?'<small>'+esc(d.state+' '+d.at.slice(0,16)+' · '+nm(d.by))+'</small>':'')+(d.last?'<small>마지막 사용 '+esc(d.last.slice(0,16))+'</small>':'')+'</td><td class="wide"><div class="acts">'+acts+'</div></td></tr>'}
   function tbl(a,acts,none){return a.length?'<table class="list dv"><thead><tr><th>부서</th><th>이름</th><th>기기</th><th></th></tr></thead><tbody>'+a.map(function(d){return row(d,acts(d))}).join('')+'</tbody></table>':'<p class="empty">'+none+'</p>'}
-  var H='<section><h2>등록 요청 <span class="n'+(w.length?' hot':'')+'">'+w.length+'건</span></h2><p class="hint">이름이 실명인지, 부서가 맞는지 확인한 뒤 승인하세요. 이름과 부서는 고쳐서 승인할 수 있습니다.</p>'+tbl(w,function(){return '<button class="btn main" data-act="approve">승인</button><button class="btn bad" data-act="deny">거절</button>'},'기다리는 요청이 없습니다.')+'</section>'+
+  var H='<section><h2>등록 요청 <span class="n'+(mw?' hot':'')+'">'+w.length+'건</span></h2><p class="hint">이름이 실명인지, 부서가 맞는지 확인한 뒤 승인하세요. 이름과 부서는 고쳐서 승인할 수 있습니다. '+esc(LD)+' 기기는 전체 부서를 관리하므로 마스터만 승인합니다.</p>'+tbl(w,function(){return '<button class="btn main" data-act="approve">승인</button><button class="btn bad" data-act="deny">거절</button>'},'기다리는 요청이 없습니다.')+'</section>'+
    '<section><h2>승인한 휴대폰 <span class="n">'+on.length+'대</span></h2><p class="hint">퇴사, 부서 이동, 분실 때는 끊으세요. 끊으면 그 휴대폰은 바로 쓸 수 없습니다.</p>'+tbl(on,function(){return '<button class="btn" data-act="save">고친 내용 저장</button><button class="btn bad" data-act="cut">끊기</button>'},'아직 승인한 휴대폰이 없습니다.')+'</section>'+
-   '<section><h2>부서 전용 주소</h2>'+(DV.base?'<p class="hint">부서마다 다른 주소입니다. 안내문을 인쇄해 그 부서에만 전달하세요. 주소가 새어 나가도 QPS실이 승인하지 않으면 쓸 수 없습니다. 새 주소로 바꾸면 예전 주소로는 등록 요청을 할 수 없고, 이미 승인한 휴대폰은 그대로 씁니다.</p>':'<p class="notice" style="margin:0 0 8px">설정 시트의 "부서 화면 주소"를 먼저 적어 주세요.</p>')+
-   '<table class="list dv"><thead><tr><th>부서</th><th>주소</th><th></th></tr></thead><tbody>'+DV.depts.map(function(x){return '<tr data-dept="'+esc(x.dept)+'"><td><b>'+esc(x.dept)+'</b></td><td class="wide">'+(x.url?'<span class="url">'+esc(x.url)+'</span><small>만든 날 '+esc(x.made.slice(0,10))+'</small>':'<span class="sub">아직 없음</span>')+'</td><td class="wide"><div class="acts">'+(DV.base?'<button class="btn" data-key="1">'+(x.url?'새 주소로 바꾸기':'주소 만들기')+'</button>':'')+(x.url?'<button class="btn" data-ann="1">안내문 인쇄</button>':'')+'</div></td></tr>'}).join('')+'</tbody></table>'+
+   '<section><h2>부서 전용 주소</h2>'+(DV.base?'<p class="hint">부서마다 다른 주소입니다. 안내문을 인쇄해 그 부서에만 전달하세요. 주소가 새어 나가도 승인하지 않으면 쓸 수 없습니다. 새 주소로 바꾸면 예전 주소로는 등록 요청을 할 수 없고, 이미 승인한 휴대폰은 그대로 씁니다.</p>':'<p class="notice" style="margin:0 0 8px">설정 시트의 "부서 화면 주소"를 먼저 적어 주세요.</p>')+
+   '<table class="list dv"><thead><tr><th>부서</th><th>주소</th><th></th></tr></thead><tbody>'+DV.depts.map(function(x){return '<tr data-dept="'+esc(x.dept)+'"><td><b>'+esc(x.dept)+'</b></td><td class="wide">'+(x.url?'<span class="url">'+esc(x.url)+'</span><small>만든 날 '+esc(x.made.slice(0,10))+'</small>':'<span class="sub">아직 없음</span>')+'</td><td class="wide"><div class="acts">'+(DV.base&&(MS||x.dept!==LD)?'<button class="btn" data-key="1">'+(x.url?'새 주소로 바꾸기':'주소 만들기')+'</button>':!MS&&x.dept===LD?'<span class="sub">마스터만 만듭니다.</span>':'')+(x.url?'<button class="btn" data-ann="1">안내문 인쇄</button>':'')+'</div></td></tr>'}).join('')+'</tbody></table>'+
    (DV.depts.some(function(x){return x.url})?'<div class="acts" style="margin-top:10px"><button class="btn" id="annAll">주소 있는 부서 안내문 모두 인쇄</button></div>':'')+'</section>'+
    (off.length?'<details><summary>거절하거나 끊은 휴대폰 '+off.length+'대</summary>'+tbl(off,function(d){return '<span class="sub">'+esc(d.state)+'</span><button class="btn" data-act="approve">다시 승인</button>'},'')+'</details>':'');
   $('#main').innerHTML=H;
@@ -322,8 +337,139 @@ function qrLib(){return window.qrcode?Promise.resolve(true):new Promise(function
 function ann(list){qrLib().then(function(has){
   $('#sheet').innerHTML=list.map(function(x){var q='';if(has){var g=qrcode(0,'M');g.addData(x.url);g.make();q=g.createSvgTag({cellSize:4,margin:2,scalable:true})}
     return '<div class="ann"><h1>'+esc(B.cfg.hospital+' '+x.dept)+'<br>서류 현황판</h1><div class="qr">'+(q||'<p>QR을 만들지 못했습니다. 아래 주소를 직접 여세요.</p>')+'</div><p class="u">'+esc(x.url)+'</p><ol>'+
-    '<li>휴대폰 카메라로 QR을 찍고, 크롬이나 삼성 인터넷으로 엽니다.</li><li>처음 한 번 이름을 적고 [등록 요청]을 누릅니다.</li><li>QPS실이 승인하면 '+esc(x.dept)+' 서류를 보고 적을 수 있습니다.</li><li>[홈 화면에 추가]나 즐겨찾기를 해 두면 다음부터 바로 엽니다.</li><li>이 안내문과 주소를 단체 대화방, 게시판에 올리지 마세요.</li></ol></div>'}).join('');
+    '<li>휴대폰 카메라로 QR을 찍고, 크롬이나 삼성 인터넷으로 엽니다. 컴퓨터에서는 주소를 직접 입력합니다.</li><li>처음 한 번 이름을 적고 [등록 요청]을 누릅니다.</li><li>'+(x.dept===B.cfg.lead?'마스터가 승인하면 전체 부서 서류를 관리할 수 있습니다.':esc(jo(B.cfg.lead,'이/가'))+' 승인하면 '+esc(x.dept)+' 서류를 보고 적을 수 있습니다.')+'</li><li>[홈 화면에 추가]나 즐겨찾기를 해 두면 다음부터 바로 엽니다.</li><li>이 안내문과 주소를 단체 대화방, 게시판에 올리지 마세요.</li></ol></div>'}).join('');
   document.body.classList.add('one');window.print()})}
+/* ───── 서류 목록: 총괄부서·마스터는 고치고, 부서는 요청 ───── */
+var PRE=[['수시','수시 (일이 생길 때마다)'],['월별 확인','월별 확인 (매일·매주 쓰는 기록지)'],['매월','매월'],['1분기:4월, 2분기:7월, 3분기:10월, 4분기:익년1월','분기 (다음 달 말까지)'],['상반기:7월, 하반기:익년1월','반기 (다음 달 말까지)'],['연 1회:연중','연 1회 (연중 아무 때)'],['@','연 1회 (달 지정)']];
+var RS={'요청':'k2','승인':'k4','반려':'k3','취소':'k5'};
+function preOf(t){for(var i=0;i<PRE.length-1;i++)if(PRE[i][0]===t)return t;return /^연 1회:\d{1,2}월$/.test(t)?'@':''}
+function dpass(d){return (!F.owner||d.owner===F.owner||d.helper===F.owner)&&(!F.cat||d.cat===F.cat)&&(!FU||(FU==='예'?d.on:!d.on))&&(!F.q||(d.id+' '+d.name+' '+d.std+' '+d.cat).toLowerCase().indexOf(F.q.toLowerCase())>=0)}
+function docTools(){
+  $('#tools').innerHTML='<input type="search" id="q" placeholder="서류명, ID, 기준번호 찾기" aria-label="서류 찾기" value="'+esc(F.q)+'">'+
+   '<select id="fc" aria-label="대분류">'+opt(uniq(B.docs.filter(function(d){return !F.owner||d.owner===F.owner||d.helper===F.owner}).map(function(d){return d.cat})),F.cat,'대분류 전체')+'</select>'+
+   (B.dept?'':'<select id="fo" aria-label="담당">'+opt(B.cfg.owners,F.owner,'담당 전체')+'</select>')+
+   '<select id="fu" aria-label="사용"><option value="">사용 전체</option><option value="예"'+(FU==='예'?' selected':'')+'>쓰는 서류</option><option value="아니오"'+(FU==='아니오'?' selected':'')+'>꺼 둔 서류</option></select>'+
+   '<span class="right"></span><button class="btn main" id="nd">'+(B.dept?'새 서류 요청':'새 서류')+'</button><button class="btn" id="re">새로고침</button>';
+  $('#q').oninput=function(){F.q=this.value.trim();body()};
+  $('#fc').onchange=function(){F.cat=this.value;body()};
+  if($('#fo'))$('#fo').onchange=function(){F.owner=this.value;F.cat='';tools();body()};
+  $('#fu').onchange=function(){FU=this.value;body()};
+  $('#nd').onclick=function(){if(B.dept)openAsk('');else openEdit('')};
+  $('#re').onclick=function(){var b=this;b.disabled=true;RQ=null;load().then(function(){say('새로 불러왔습니다.')}).catch(function(e){say(e.message);b.disabled=false})};
+}
+function docsView(){
+  if(!B.dept&&B.reqReady&&RQ===null){$('#main').innerHTML='<p class="empty">불러오는 중입니다.</p>';call('apiReqs').then(function(r){RQ=r;if(V==='docs')docsView()}).catch(function(e){RQ={wait:[],done:[],err:e.message};if(V==='docs')docsView()});return}
+  var ds=B.docs.filter(dpass),on=ds.filter(function(d){return d.on}).length,own=B.cfg.owners;
+  ds.sort(function(a,b){var x=own.indexOf(a.owner),y=own.indexOf(b.owner);return (x<0?999:x)-(y<0?999:y)||a.row-b.row});
+  $('#main').innerHTML=(B.dept?myReqs():reqsBlock())+'<section><h2>서류 목록 <span class="n">'+ds.length+'종</span></h2><p class="hint">'+
+   (B.dept?'서류를 누르면 목록 수정을 요청할 수 있습니다. '+esc(jo(B.cfg.lead,'이/가'))+' 승인하면 바뀝니다. 목록에 없는 서류는 [새 서류 요청]을 누르세요.':'서류를 누르면 고칠 수 있습니다. 서류는 지우지 않고 사용을 "꺼 둠"으로 바꿉니다. 이미 적은 기록이 서류ID에 묶여 있기 때문입니다.')+
+   ' 쓰는 서류 '+on+'종, 꺼 둔 서류 '+(ds.length-on)+'종.</p>'+
+   (ds.length?'<table class="list dl"><thead><tr><th>서류</th><th class="o">담당</th><th class="d">회차</th><th class="g">파일 올리기</th><th class="s">사용</th></tr></thead><tbody>'+ds.map(function(d){
+    return '<tr class="'+(d.on?'':'off')+'"><td class="m"><button class="name" data-'+(B.dept?'ask':'edit')+'="'+esc(d.id)+'">'+esc(d.name)+'</button> <span class="sub">'+esc(d.id+' · '+d.cat+(d.std?' · '+d.std:''))+'</span></td><td class="o">'+esc(d.owner)+(d.helper?'<br><span class="sub">챙김 '+esc(d.helper)+'</span>':'')+'</td><td class="d">'+esc(d.slots)+(d.cycle?' <span class="sub">('+esc(d.cycle)+')</span>':'')+'</td><td class="g">'+esc(FO[d.fopt]||d.fopt||'-')+'</td><td class="s"><span class="st '+(d.on?'k4':'k5')+'">'+(d.on?'씀':'꺼 둠')+'</span></td></tr>'}).join('')+'</tbody></table>':'<p class="empty">조건에 맞는 서류가 없습니다.</p>')+'</section>';
+}
+function chg(r){var a=r.change.after||{},bf=r.change.before||{};
+  if(r.kind==='새 서류')return '<li>'+esc([a.cat,a.slots,a.cycle,'파일 '+(FO[a.fopt]||a.fopt),a.use==='예'?'씀':'꺼 둠'].filter(Boolean).join(' · '))+'</li>';
+  return Object.keys(a).map(function(k){var x=a[k],y=bf[k];if(k==='use'){x=x==='예'?'씀':'꺼 둠';y=y==='예'?'씀':'꺼 둠'}if(k==='fopt'){x=FO[x]||x;y=FO[y]||y}return '<li>'+esc(FL[k]||k)+': '+esc(y||'없음')+' → <b>'+esc(x||'없음')+'</b></li>'}).join('')}
+function reqRow(r){
+  return '<tr><td class="m"><b>'+esc(r.name)+'</b> <span class="sub">'+esc(r.kind+(r.doc?' · '+r.doc:'')+' · '+r.by+' · '+r.at.slice(0,16))+'</span><ul class="chg">'+chg(r)+'</ul><div class="sub">사유: '+esc(r.why)+'</div>'+
+   (r.state!=='요청'?'<div class="sub">'+esc(r.state+' · '+nm(r.doneBy||'')+' · '+String(r.doneAt||'').slice(0,16))+(r.memo?' · <b>'+esc(r.memo)+'</b>':'')+'</div>':'')+'</td>'+
+   '<td class="s">'+(r.state==='요청'?(B.dept?'<span class="st k2">기다림</span><br><button class="btn bad" type="button" data-rc="'+esc(r.id)+'" style="margin-top:6px">요청 취소</button>':'<button class="btn main" type="button" data-rq="'+esc(r.id)+'">검토</button>'):'<span class="st '+(RS[r.state]||'')+'">'+esc(r.state)+'</span>')+'</td></tr>'}
+function reqsBlock(){
+  if(!B.reqReady)return '<p class="notice" style="margin:0 0 16px">부서 수정 요청을 받으려면 시트 메뉴의 [1. 처음 설치 / 업데이트]를 눌러 주세요.</p>';
+  var w=RQ.wait||[],dn=RQ.done||[];B.reqWait=w.length;$('#nvdocs').textContent='서류 목록'+(w.length?' ('+w.length+')':'');
+  return '<section><h2>수정 요청 <span class="n'+(w.length?' hot':'')+'">'+w.length+'건</span></h2>'+(RQ.err?'<p class="err">'+esc(RQ.err)+'</p>':'')+
+   (w.length?'<p class="hint">부서가 보낸 요청입니다. [검토]를 눌러 내용을 확인하고, 필요하면 고쳐서 승인하거나 반려하세요.</p><table class="list rq"><tbody>'+w.map(reqRow).join('')+'</tbody></table>':'<p class="empty">기다리는 요청이 없습니다.</p>')+
+   (dn.length?'<details><summary>처리한 요청 '+dn.length+'건</summary><table class="list rq"><tbody>'+dn.map(reqRow).join('')+'</tbody></table></details>':'')+'</section>'}
+function myReqs(){
+  if(!B.reqReady)return '';var a=B.reqs||[];if(!a.length)return '';var w=a.filter(function(r){return r.state==='요청'}).length;
+  return '<section><h2>보낸 요청 <span class="n">'+a.length+'건</span></h2><p class="hint">기다리는 요청 '+w+'건. '+esc(jo(B.cfg.lead,'이/가'))+' 승인하면 목록이 바뀌고, 반려하면 이유가 여기에 나옵니다.</p><table class="list rq"><tbody>'+a.map(reqRow).join('')+'</tbody></table></section>'}
+function newVals(){return{use:'예',cat:F.cat||'',name:'',std:'',kind:'',cycle:'',slots:'수시',owner:B.dept||F.owner||B.cfg.lead||B.cfg.owners[0],detail:'',note:'',fopt:'예',helper:''}}
+function docForm(v,mode){
+  var own=B.cfg.owners,cats=uniq(B.docs.map(function(d){return d.cat})).sort(),p=preOf(v.slots),mon=(String(v.slots).match(/^연 1회:(\d{1,2})월$/)||[])[1]||'12';
+  function rad(n,list){return '<div class="states" role="radiogroup" aria-label="'+FL[n]+'">'+list.map(function(x){return '<label><input type="radio" name="e_'+n+'" value="'+x[0]+'"'+(v[n]===x[0]?' checked':'')+'><span>'+x[1]+'</span></label>'}).join('')+'</div>'}
+  function ops(list,cur){return list.map(function(o){return '<option'+(o===cur?' selected':'')+'>'+esc(o)+'</option>'}).join('')}
+  var mm='';for(var m=1;m<=12;m++)mm+='<option value="'+m+'"'+(String(m)===mon?' selected':'')+'>'+m+'월</option>';
+  return '<div class="f">'+
+   '<span class="lb">사용</span>'+rad('use',[['예','씀'],['아니오','꺼 둠']])+
+   '<label for="e_name">서류명</label><input id="e_name" maxlength="100">'+
+   '<label for="e_cat">대분류</label><input id="e_cat" maxlength="40" list="e_cats"><datalist id="e_cats">'+cats.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist>'+
+   '<label for="e_std">인증기준</label><input id="e_std" maxlength="30" placeholder="예) 4.3, 11.3.1">'+
+   '<label for="e_kind">작성구분</label><input id="e_kind" maxlength="30" placeholder="예) 부록 1, 자체 준비, 별도 제작">'+
+   '<label for="e_cycle">관리주기</label><input id="e_cycle" maxlength="40" placeholder="예) 월 1회, 연 1회, 임명 시">'+
+   '<label for="e_pre" class="top">회차</label><div><div class="row2"><select id="e_pre" aria-label="자주 쓰는 회차"><option value="">직접 입력</option>'+PRE.map(function(x){return '<option value="'+esc(x[0])+'"'+(x[0]===p?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select><select id="e_mon" aria-label="달"'+(p==='@'?'':' hidden')+'>'+mm+'</select></div>'+
+   '<input id="e_slots" maxlength="200" aria-label="회차 규칙" style="margin-top:6px"><div class="sub" style="margin-top:4px">직접 적을 때: 계획:1월, 결과:12월 · 최종:익년1월 · 검토:2027.05.01/2년</div><div id="e_pv" class="pv" role="status"></div></div>'+
+   (mode==='dept'?'<span class="lb">담당</span><div>'+esc(v.owner)+(v.helper?' (챙기는 부서: '+esc(v.helper)+')':'')+'<div class="sub">담당을 바꿔야 하면 요청 사유에 적어 주세요.</div></div>':
+    '<label for="e_owner">담당</label><select id="e_owner">'+ops(uniq(own.concat(v.owner)),v.owner)+'</select><label for="e_helper">챙기는 부서</label><select id="e_helper"><option value="">없음</option>'+ops(own,v.helper)+'</select>')+
+   '<span class="lb">파일 올리기</span>'+rad('fopt',[['예','올림'],['암호','암호 건 파일만'],['아니오','안 올림']])+
+   '<label for="e_detail" class="top">상세내용</label><textarea id="e_detail" maxlength="1000"></textarea>'+
+   '<label for="e_note" class="top">비고</label><textarea id="e_note" maxlength="1000"></textarea></div>'}
+function fillForm(D,v){['name','cat','std','kind','cycle','slots','detail','note'].forEach(function(k){$('#e_'+k,D).value=v[k]||''})}
+function readForm(D,v0){var o={};FK.forEach(function(k){o[k]=v0[k]});['name','cat','std','kind','cycle','slots','detail','note'].forEach(function(k){o[k]=$('#e_'+k,D).value.trim()});
+  var u=$('[name=e_use]:checked',D),f=$('[name=e_fopt]:checked',D);o.use=u?u.value:'';o.fopt=f?f.value:'';if($('#e_owner',D)){o.owner=$('#e_owner',D).value;o.helper=$('#e_helper',D).value}return o}
+function pvHtml(r,use){
+  if(r.error)return '<p class="warn">'+esc(r.error)+'</p>';
+  var h=use==='아니오'?'<p>꺼 두면 현황판에 나오지 않습니다. 이미 적은 기록은 시트에 남고, 다시 켜면 나옵니다.</p>':'';
+  if(r.kind==='adhoc')h+='<p>수시 서류입니다. 일이 생길 때마다 [건 추가]로 적습니다.</p>';
+  else if(r.kind==='check')h+='<p>기록지 월별 확인 서류입니다. 기한 없이, 확인한 기간의 달만 "확인"으로 표시합니다.</p>';
+  else{var by={};r.list.forEach(function(x){(by[x.year]=by[x.year]||[]).push(x.slot+' '+x.due)});h+=Object.keys(by).length?'<p>'+Object.keys(by).map(function(y){return '<b>'+y+'년</b> '+esc(by[y].join(', '))}).join('<br>')+'</p>':'<p>올해와 다음 해에는 회차가 없습니다.</p>'}
+  if(r.lostN)h+='<p class="warn">이 회차로 바꾸면 이미 적은 기록 '+r.lostN+'건이 현황판에서 빠집니다: '+esc(r.lost.map(function(x){return x.year+'년 '+x.slot+'('+(x.state||'기록')+')'}).join(', '))+(r.lostN>r.lost.length?' 외':'')+'. 기록은 시트에 남고, 회차를 되돌리면 다시 나옵니다.</p>';
+  return h}
+function wireSlots(D,id){
+  var pre=$('#e_pre',D),mon=$('#e_mon',D),inp=$('#e_slots',D),pv=$('#e_pv',D),t,last='';
+  function use(){var u=$('[name=e_use]:checked',D);return u?u.value:'예'}
+  function show(){var s=inp.value.trim(),k=s+'|'+use();if(k===last)return;last=k;
+    if(!s){pv.innerHTML='<p class="warn">회차를 적어 주세요.</p>';return}
+    pv.innerHTML='<p class="sub">회차를 확인하는 중입니다.</p>';
+    call('apiDocPreview',{id:id||'',slots:s}).then(function(r){if(last===k)pv.innerHTML=pvHtml(r,use())}).catch(function(e){if(last===k)pv.innerHTML='<p class="warn">'+esc(e.message)+'</p>'})}
+  pre.onchange=function(){if(pre.value==='@')inp.value='연 1회:'+mon.value+'월';else if(pre.value)inp.value=pre.value;mon.hidden=pre.value!=='@';show()};
+  mon.onchange=function(){inp.value='연 1회:'+mon.value+'월';show()};
+  inp.oninput=function(){pre.value=preOf(inp.value.trim());mon.hidden=pre.value!=='@';last='';pv.innerHTML='<p class="sub">회차를 확인하는 중입니다.</p>';clearTimeout(t);t=setTimeout(show,500)};
+  $$('[name=e_use]',D).forEach(function(r){r.onchange=function(){last='';show()}});
+  show()}
+/** 저장: 회차를 바꿔 빠지는 기록이 있으면 한 번 더 묻습니다. */
+function run2(D,go,ok){var b=$$('button',D),e=$('.err',D);b.forEach(function(x){x.disabled=true});e.style.color='var(--sub)';e.textContent='저장하는 중입니다. 목록을 다시 불러오느라 시간이 조금 걸립니다.';D.dataset.busy='1';
+  go().then(function(r){D.dataset.busy='';
+    if(r&&r.need==='lost'){b.forEach(function(x){x.disabled=false});e.textContent='';var a=$('#e_ask',D);
+      a.innerHTML='<div class="ask" role="alertdialog" aria-label="기록 확인"><strong>이미 적은 기록 '+r.lostN+'건이 현황판에서 빠집니다.</strong><ul>'+r.lost.map(function(x){return '<li>'+esc(x.year+'년 '+x.slot+' ('+(x.state||'기록')+')')+'</li>'}).join('')+'</ul><p>기록은 시트에 남고, 회차를 되돌리면 다시 나옵니다. 그래도 저장할까요?</p><div class="acts"><button class="btn main" type="button" id="e_yes">그래도 저장</button><button class="btn" type="button" id="e_no">회차 다시 고치기</button></div></div>';
+      $('#e_no').onclick=function(){a.innerHTML='';$('#e_slots',D).focus()};$('#e_yes').onclick=function(){a.innerHTML='';run2(D,function(){return go(true)},ok)};a.scrollIntoView({block:'nearest'});return}
+    D.close();ok(r)}).catch(function(x){D.dataset.busy='';b.forEach(function(y){y.disabled=false});e.style.color='';e.textContent=x.message;e.scrollIntoView({block:'nearest'})})}
+function openEdit(id,req){
+  var d=id?doc(id):null,D=$('#dlg');
+  if(id&&!d){say('서류를 찾지 못했습니다. 새로고침해 주세요.');return}
+  var cur=d?docVals(d):null,v=cur?docVals(d):newVals(),stale='';
+  if(req){var a=req.change.after||{};if(req.kind==='새 서류'){v=newVals();FK.forEach(function(k){if(a[k]!=null)v[k]=a[k]})}else Object.keys(a).forEach(function(k){if(k in v)v[k]=a[k]});
+    var bf=req.change.before||{},moved=cur?Object.keys(bf).filter(function(k){return String(bf[k])!==String(cur[k])}):[];
+    if(moved.length)stale='<p class="warn">요청을 보낸 뒤 이 서류의 '+moved.map(function(k){return FL[k]}).join(', ')+' 칸이 바뀌었습니다. 아래 값을 확인해 주세요.</p>'}
+  D.innerHTML='<form novalidate><h2 id="dt">'+(req?'수정 요청 검토':d?'서류 고치기':'새 서류')+'</h2><div class="sub">'+(d?esc(d.id+' · '+d.name):'서류ID는 저장할 때 담당에 맞춰 붙습니다.')+'</div>'+
+   (req?'<div class="info"><b>'+esc(req.by)+'</b> · '+esc(req.at.slice(0,16))+' · '+esc(req.kind)+'<ul class="chg">'+chg(req)+'</ul><div>사유: '+esc(req.why)+'</div>'+stale+'<div class="sub" style="margin-top:4px">아래 칸에 요청 내용을 넣어 두었습니다. 고쳐서 승인할 수 있습니다.</div></div>':'')+
+   docForm(v,'admin')+(req?'<div class="f"><label for="e_memo" class="top">처리 메모</label><textarea id="e_memo" maxlength="300" placeholder="부서에 보이는 메모입니다. 반려할 때는 꼭 적어 주세요."></textarea></div>':'')+
+   '<div id="e_ask"></div><p class="err" role="alert"></p><div class="acts">'+(req?'<button class="btn main" type="submit">승인</button><button class="btn bad" type="button" id="e_deny">반려</button>':'<button class="btn main" type="submit">저장</button>')+'<button class="btn" type="button" data-close>닫기</button></div>'+
+   (d&&!req?'<details id="hist"><summary>이 서류의 목록 변경 이력</summary><div class="hl"></div></details>':'')+'</form>';
+  fillForm(D,v);wireSlots(D,id);
+  $('form',D).onsubmit=function(e){e.preventDefault();var after=readForm(D,v);
+    run2(D,function(okLost){return req?call('apiReqSet',{id:req.id,act:'approve',memo:$('#e_memo').value,before:cur,after:after,okLost:!!okLost}):call('apiDocSave',{id:id||'',before:cur,after:after,okLost:!!okLost})},
+     function(r){if(req)RQ=null;setB(r);say(req?'승인했습니다. '+(r.saved||'')+' 서류에 반영했습니다.':id?'저장했습니다.':r.saved+' 서류를 만들었습니다.')})};
+  if($('#e_deny'))$('#e_deny').onclick=function(){var m=$('#e_memo').value.trim();if(!m){$('.err',D).textContent='반려하는 이유를 처리 메모에 적어 주세요.';$('#e_memo').focus();return}
+    run2(D,function(){return call('apiReqSet',{id:req.id,act:'deny',memo:m})},function(r){RQ=null;setB(r);say('반려했습니다.')})};
+  if($('#hist'))$('#hist').ontoggle=function(){if(!this.open)return;var h=$('.hl',this);h.textContent='불러오는 중';call('apiHistory','서류목록|'+id).then(function(r){h.innerHTML=r.length?'<ol>'+r.map(function(i){return '<li>'+esc(i.at)+' · '+esc(nm(i.who))+'<br>'+esc(i.what)+'</li>'}).join('')+'</ol>':'현황판에서 고친 이력이 없습니다.'}).catch(function(e){h.textContent=e.message})};
+  D.showModal();$('#e_name').focus();
+}
+function openAsk(id){
+  var d=id?doc(id):null,D=$('#dlg');
+  if(id&&!d){say('서류를 찾지 못했습니다. 새로고침해 주세요.');return}
+  var v=d?docVals(d):newVals(),pend=id&&(B.reqs||[]).some(function(r){return r.state==='요청'&&r.doc===id});
+  D.innerHTML='<form novalidate><h2 id="dt">'+(d?'목록 수정 요청':'새 서류 요청')+'</h2><div class="sub">'+(d?esc(d.id+' · '+d.name):esc(B.dept)+' 서류로 요청합니다.')+'</div>'+
+   '<p class="hint" style="margin:10px 0 0">바꿀 칸만 고치고 사유를 적어 보내세요. '+esc(jo(B.cfg.lead,'이/가'))+' 확인하고 승인하면 목록이 바뀝니다.'+(d?' 이 서류를 더 쓰지 않으면 사용을 "꺼 둠"으로 바꿔 보내세요.':'')+'</p>'+
+   (pend?'<p class="notice" style="margin:8px 0 0">이 서류에 기다리는 요청이 있습니다. [서류 목록]에서 그 요청을 취소한 뒤 다시 보내 주세요.</p>':'')+
+   docForm(v,'dept')+'<div class="f"><label for="e_why" class="top">요청 사유</label><textarea id="e_why" maxlength="300" placeholder="예) 2027년부터 분기마다 작성합니다."></textarea></div>'+
+   '<p class="err" role="alert"></p><div class="acts"><button class="btn main" type="submit"'+(pend?' disabled':'')+'>요청 보내기</button><button class="btn" type="button" data-close>닫기</button></div></form>';
+  fillForm(D,v);wireSlots(D,id);
+  $('form',D).onsubmit=function(e){e.preventDefault();if(!$('#e_why').value.trim()){$('.err',D).textContent='요청 사유를 적어 주세요.';$('#e_why').focus();return}
+    save(D,function(){return call('apiReqAdd',{kind:d?'edit':'new',id:id||'',after:readForm(D,v),why:$('#e_why').value})},function(r){B.reqs=r;V='docs';draw();say('요청을 보냈습니다. '+jo(B.cfg.lead,'이/가')+' 승인하면 바뀝니다.')})};
+  D.showModal();
+}
+function cancelReq(id,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 취소합니다';return}
+  b.disabled=true;call('apiReqCancel',id).then(function(r){B.reqs=r;body();say('요청을 취소했습니다.')}).catch(function(e){b.disabled=false;say(e.message)})}
 function size(n){return n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB'}
 function tip(d){return '<div class="tip"><strong>'+(d.lock?'이 서류는 문서 암호를 건 파일만 올릴 수 있습니다.':'주민등록번호, 생년월일, 연락처, 면허번호 등이 있는 파일은 문서 암호를 걸어서 올려 주세요.')+'</strong> '+(d.pt?'환자 이름, 등록번호, 생년월일은 지우거나 가린 뒤 암호를 걸어 올려 주세요.':(d.lock?'':'직원 이름만 있는 파일은 그대로 올려도 됩니다. ')+'환자정보가 있는 파일은 암호를 걸어도 올리지 않습니다.')+'<details><summary>암호 거는 방법</summary><ul>'+
   '<li>한글: 보안 &gt; 문서 암호 설정. "배포용 문서"는 내용이 그대로 보이므로 쓰지 않습니다.</li>'+
@@ -431,13 +577,16 @@ function save(D,go,ok){var b=$$('button',D),e=$('.err',D);b.forEach(function(x){
   go().then(function(r){D.close();ok(r)}).catch(function(x){b.forEach(function(y){y.disabled=false});e.style.color='';e.textContent=x.message;e.scrollIntoView({block:'nearest'})})}
 
 document.addEventListener('click',function(e){
-  var t=e.target.closest('[data-v],[data-open],[data-doc],[data-add],[data-close]');if(!t)return;
+  var t=e.target.closest('[data-v],[data-open],[data-doc],[data-add],[data-close],[data-edit],[data-ask],[data-rq],[data-rc]');if(!t)return;
   var s=t.dataset,D=$('#dlg');
   if(s.v){V=s.v;draw();return}
+  if(s.rc)return cancelReq(s.rc,t);
   if(D.open&&D.dataset.busy)return;
   if('close' in s){D.close();return}
   if(D.open)D.close();
   if(s.open)openItem(s.open);else if(s.doc)openDoc(s.doc);else if(s.add)openAdd(s.add);
+  else if(s.edit)openEdit(s.edit);else if(s.ask)openAsk(s.ask);
+  else if(s.rq){var q=(RQ&&RQ.wait||[]).filter(function(x){return x.id===s.rq})[0];if(q)openEdit(q.kind==='새 서류'?'':q.doc,q)}
 });
 $('#dlg').addEventListener('cancel',function(e){if(this.dataset.busy)e.preventDefault()});
 load().catch(fail);
@@ -462,15 +611,17 @@ load().catch(fail);
     var br = /SamsungBrowser/.test(u) ? '삼성 인터넷' : /KAKAOTALK/.test(u) ? '카카오톡' : /NAVER\(/.test(u) ? '네이버' : /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : '브라우저';
     return os + ' · ' + br; }
   function show(h) { L.hidden = false; L.className = 'gate'; L.innerHTML = h; }
-  function head(r) { return '<h1>' + esc((r.hospital || '') + (r.dept ? ' ' + r.dept : '')) + '<br>서류 현황판</h1>'; }
+  function head(r) { return '<h1>' + esc((r.hospital || '') + (r.dept ? ' ' + r.dept : '')) + '<br>' + esc(r.title || '서류 현황판') + '</h1>'; }
+  function jo(w, t) { w = String(w || ''); var c = w.charCodeAt(w.length - 1), h = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 > 0, p = t.split('/'); return w + (p.length < 2 ? p[0] : h ? p[0] : p[1]); }
+  function who(r) { return r.role === 'lead' ? '마스터' : (r.lead || 'QPS실'); }
   var WARN = function () { return inApp() ? '<p class="warn">앱 안의 브라우저에서는 등록이 유지되지 않을 수 있습니다. 메뉴에서 "다른 브라우저로 열기"를 눌러 크롬이나 삼성 인터넷으로 열어 주세요.</p>' : ''; };
   function run(r) {
-    window.BOOT = { token: r.token }; document.title = (r.hospital || '') + ' ' + r.dept + ' 서류 현황판';
+    window.BOOT = { token: r.token }; document.title = (r.hospital || '') + (r.role === 'lead' ? '' : ' ' + r.dept) + ' ' + (r.title || '서류 현황판');
     L.className = ''; L.textContent = '서류 목록을 불러오는 중입니다.';
     var s = document.createElement('script'); s.textContent = document.getElementById("appcode").textContent; document.body.appendChild(s);
   }
   function form(r, pre) {
-    show(head(r) + (pre || '') + WARN() + '<p>처음 쓰는 기기입니다. 실명을 적고 [등록 요청]을 누르세요. QPS실이 승인하면 ' + esc(r.dept) + ' 서류를 보고 적을 수 있습니다.</p>' +
+    show(head(r) + (pre || '') + WARN() + '<p>처음 쓰는 기기입니다. 실명을 적고 [등록 요청]을 누르세요. ' + esc(jo(who(r), '이/가')) + ' 승인하면 ' + (r.role === 'lead' ? '전체 부서 서류를 관리할 수 있습니다.' : esc(r.dept) + ' 서류를 보고 적을 수 있습니다.') + '</p>' +
       '<form id="rq" novalidate><label for="nm">이름</label><input id="nm" maxlength="20" autocomplete="name" required><button class="btn main">등록 요청</button><p class="err" id="er" role="alert"></p></form>');
     document.getElementById('rq').onsubmit = function (e) {
       e.preventDefault(); var b = this.querySelector('button'), n = document.getElementById('nm').value.trim(), er = document.getElementById('er');
@@ -487,11 +638,11 @@ load().catch(fail);
     post('dBoot', [key, sec]).then(function (r) {
       if (r.state === 'ok') return run(r);
       if (r.state === 'new') return form(r);
-      if (r.state === 'denied') return form(r, '<p class="warn">등록 요청이 거절되었습니다. 이름을 확인해 다시 요청하거나 QPS실에 문의해 주세요.</p>');
+      if (r.state === 'denied') return form(r, '<p class="warn">등록 요청이 거절되었습니다. 이름을 확인해 다시 요청하거나 ' + esc(jo(who(r), '에게')) + ' 문의해 주세요.</p>');
       if (r.state === 'cut') return form(r, '<p class="warn">이 기기의 승인이 끊겼습니다. 다시 쓰려면 새로 요청해 주세요.</p>');
-      if (r.state === 'wait') { show(head(r) + WARN() + '<p><b>' + esc(r.name) + '</b> 이름으로 등록 요청을 보냈습니다.</p><p>QPS실이 승인하면 아래 단추를 눌러 주세요.</p><button class="btn main" id="again">승인됐는지 확인</button><p class="soft">이 화면을 즐겨찾기나 홈 화면에 추가해 두면 다음부터 바로 열립니다.</p>'); document.getElementById('again').onclick = boot; return; }
-      if (r.state === 'off') return show('<p>아직 준비되지 않았습니다. QPS실에 문의해 주세요.</p>');
-      show('<p>' + (key ? '주소가 바뀌었거나 잘못되었습니다.' : '부서 전용 주소로 열어 주세요.') + ' QPS실에서 새 주소(QR)를 받아 주세요.</p>');
+      if (r.state === 'wait') { show(head(r) + WARN() + '<p><b>' + esc(r.name) + '</b> 이름으로 등록 요청을 보냈습니다.</p><p>' + esc(jo(who(r), '이/가')) + ' 승인하면 아래 단추를 눌러 주세요.</p><button class="btn main" id="again">승인됐는지 확인</button><p class="soft">이 화면을 즐겨찾기나 홈 화면에 추가해 두면 다음부터 바로 열립니다.</p>'); document.getElementById('again').onclick = boot; return; }
+      if (r.state === 'off') return show('<p>아직 준비되지 않았습니다. 인증 담당 부서에 문의해 주세요.</p>');
+      show('<p>' + (key ? '주소가 바뀌었거나 잘못되었습니다.' : '부서 전용 주소로 열어 주세요.') + ' ' + esc(jo(r.lead || '인증 담당 부서', '에서')) + ' 새 주소(QR)를 받아 주세요.</p>');
     }).catch(function (e) { show('<p>' + esc(e.message) + '</p><button class="btn" id="again">다시 시도</button>'); document.getElementById('again').onclick = boot; });
   }
   boot();
