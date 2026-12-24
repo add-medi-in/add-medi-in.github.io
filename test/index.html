@@ -335,6 +335,7 @@ function start(boot) {
   document.querySelectorAll('.ver').forEach(function (e) {
     e.textContent = '프로그램 버전 ' + BOOT.version;
     if (BOOT.manual) { var a = document.createElement('a'); a.href = BOOT.manual; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '사용 안내'; e.appendChild(a); }
+    var v = document.createElement('a'); v.href = 'https://add-medi-in.github.io/manual/video/'; v.target = '_blank'; v.rel = 'noopener'; v.textContent = '동영상'; e.appendChild(v);   // 직원용 사용 안내 동영상(휴대폰·PC)
   });
   // 휴대폰에서는 손으로 적는 칸과 그 제목을 숨김
   document.querySelectorAll('#form .blank,#form .sg').forEach(function (td) { td.classList.add('blankrow'); td.previousElementSibling.classList.add('blankrow'); });
