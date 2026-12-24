@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>환자안전사고 보고 담당자 안내 - 동영상</title>
+<style>
+body{margin:0;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:#e9eef0;color:#111}
+header{background:#0b6470;color:#fff;padding:18px 20px}
+h1{margin:0;font-size:22px}header p{margin:6px 0 0;font-size:14px;opacity:.9}
+main{max-width:1100px;margin:16px auto 40px;padding:0 16px}
+video{width:100%;background:#000;border-radius:8px;display:block}
+.note{font-size:14px;color:#444;margin:10px 2px}
+ol{font-size:15px;line-height:1.8;background:#fff;border-radius:8px;padding:12px 16px 12px 40px}
+a{color:#0b6470}
+</style>
+</head>
+<body>
+<header><h1>환자안전사고 보고 담당자 안내</h1><p>QPS실 담당자용 · PC · 프로그램 2.6.15 기준 · 5분</p></header>
+<main>
+<video controls playsinline preload="metadata" src="qps-pc-v2.6.15.mp4"></video>
+<p class="note">자막으로 안내합니다. 아래 순서를 누르면 그 장면으로 넘어갑니다.</p>
+<ol id="ch">
+<li><a href="#" data-t="15">접수대장과 '환자안전 보고' 메뉴</a></li>
+<li><a href="#" data-t="51">등급 확인 필요 칸 보기, 사고 등급 고치기</a></li>
+<li><a href="#" data-t="87">결재 서류와 직원 대신 출력</a></li>
+<li><a href="#" data-t="114">확인 완료 표시</a></li>
+<li><a href="#" data-t="131">취소, 수정이력, 임시저장</a></li>
+<li><a href="#" data-t="173">통계 대시보드, 재원일수, 연보고서</a></li>
+<li><a href="#" data-t="200">과거 실적 입력</a></li>
+<li><a href="#" data-t="218">처음 한 번만 하는 일 (비밀번호, 알림 메일, 설정, 시험 운영)</a></li>
+<li><a href="#" data-t="275">담당자 매뉴얼, 이럴 땐 이렇게</a></li>
+</ol>
+</main>
+<script>
+var v=document.querySelector('video');document.querySelectorAll('#ch a').forEach(function(a){a.onclick=function(e){e.preventDefault();v.currentTime=+a.dataset.t;v.play()}});
+</script>
+</body>
+</html>
