@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>환자안전사고 보고서 작성 방법 - 동영상</title>
+<style>
+body{margin:0;font-family:'Noto Sans KR','Malgun Gothic',sans-serif;background:#e9eef0;color:#111}
+header{background:#0b6470;color:#fff;padding:18px 20px}
+h1{margin:0;font-size:22px}header p{margin:6px 0 0;font-size:14px;opacity:.9}
+.tabs{display:flex;gap:8px;max-width:960px;margin:16px auto 0;padding:0 16px}
+.tabs button{flex:1;padding:12px;font-size:16px;border:2px solid #0b6470;background:#fff;color:#0b6470;border-radius:8px;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:#0b6470;color:#fff}
+main{max-width:960px;margin:12px auto 40px;padding:0 16px}
+video{width:100%;background:#000;border-radius:8px;display:block}
+#mobile video{max-width:420px;margin:0 auto}
+.note{font-size:14px;color:#444;margin:10px 2px}
+</style>
+</head>
+<body>
+<header><h1>환자안전사고 보고서 작성 방법</h1><p>직원용 사용 안내 동영상 · 프로그램 2.6.13 기준</p></header>
+<div class="tabs" role="tablist">
+<button role="tab" id="tm" aria-selected="true">휴대폰으로 작성 (2분 47초)</button>
+<button role="tab" id="tp" aria-selected="false">PC로 작성 (2분 47초)</button>
+</div>
+<main>
+<section id="mobile"><video controls playsinline preload="metadata" src="staff-mobile-v2.6.13.mp4"></video><p class="note">소리가 있습니다. 소리를 켜고 보세요.</p></section>
+<section id="pc" hidden><video controls playsinline preload="metadata" src="staff-pc-v2.6.13.mp4"></video><p class="note">자막으로 안내합니다.</p></section>
+</main>
+<script>
+var tm=document.getElementById('tm'),tp=document.getElementById('tp'),m=document.getElementById('mobile'),p=document.getElementById('pc');
+function show(pc){p.hidden=!pc;m.hidden=pc;tp.setAttribute('aria-selected',pc);tm.setAttribute('aria-selected',!pc);document.querySelectorAll('video').forEach(function(v){v.pause()})}
+tm.onclick=function(){show(false)};tp.onclick=function(){show(true)};
+if(location.hash==='#pc'||(!location.hash&&window.innerWidth>760))show(true);
+</script>
+</body>
+</html>
