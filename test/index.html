@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>환자안전사고 보고서</title>
-<meta name="robots" content="noindex">
 <style>
 :root{--c:#bfe9ed;--line:#111;--hint:#6b7280;--act:#0b6470;--err:#b42318}
 *{box-sizing:border-box}
@@ -289,7 +288,7 @@ function start(boot) {
     '<tr id="fr" hidden><th colspan="3">낙상 유형</th><td colspan="17"><div class="opts">' + r('fallType', BOOT.falls) + c('fallUnseen', ['관찰되지 않은 낙상']) + '</div></td></tr>' +
     '<tr id="md" hidden><th colspan="3">투약 유형</th><td colspan="17"><div class="opts"><span class="inl">' + sel('medType', BOOT.meds, '유형 선택') + '</span><span class="note tip" id="medTip" hidden>사고 종류에서 환자확인도 함께 골라 주세요.</span></div></td></tr>' +
     '<tr><th colspan="3">오류유형</th><th colspan="17">사고 등급</th></tr>' +
-    '<tr><th class="w" colspan="3">근접오류</th><td colspan="17">' + lv(0, '', '사고가 발생할 뻔했으나 우연한 또는 시의적절한 중재를 통해 발생이 안된 경우<br><span class="note">*근접오류 보고 시에는 상단의 결재 생략 가능합니다. QPS실로 제출해주세요.</span>') + '</td></tr>' +
+    '<tr><th class="w" colspan="3">근접오류</th><td colspan="17">' + lv(0, '', '사고가 발생할 뻔했으나 우연한 또는 시의적절한 중재를 통해 발생이 안된 경우<br><span class="note">*근접오류 보고 시에는 상단의 결재 생략 가능합니다. 결재 받은 경우 QPS실로 제출해주세요.</span>') + '</td></tr>' +
     (NOH ? '<tr><th class="w" colspan="3">무해사건<small>5일 이내 <br>보고서 제출</small></th><td colspan="17">' + lv(1, '위해 없음(None), ', '사고가 발생했으나 환자에게 뚜렷한 위해가 발생하지 않은 경우') + '</td></tr>' +
       '<tr><th class="w" colspan="3" rowspan="2">위해사건<small>5일 이내 <br>보고서 제출</small></th><td colspan="17">'
     : '<tr><th class="w" colspan="3" rowspan="3">위해사건<small>5일 이내 <br>보고서 제출</small></th><td colspan="17">' + lv(1, '위해 없음(None), ', '사고가 발생했으나 환자에게 뚜렷한 위해가 발생하지 않은 경우') + '</td></tr>' +
