@@ -380,9 +380,10 @@ function prog(){
 function progBind(){$$('.pg details').forEach(function(d){d.addEventListener('toggle',function(){PG.open[d.dataset.pg]=d.open})})}
 /** 밴드에 올릴 사진 한 장(PNG) */
 function progImage(){
-  var L=PG.last||pgRows(),R=L.R,t=L.tot,W=1080,rh=58,top=250,H=top+Math.max(R.length,1)*rh+(L.none.length?110:80),s=2,cv=document.createElement('canvas');
-  cv.width=W*s;cv.height=H*s;var g=cv.getContext('2d');g.scale(s,s);
+  var L=PG.last||pgRows(),R=L.R,t=L.tot,W=1080,rh=58,top=250,s=2,cv=document.createElement('canvas'),g=cv.getContext('2d');
   var FF='"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif';
+  var NL=[];if(R.length&&L.none.length){g.font='400 15px '+FF;var cur='이 기간에 계산할 회차가 없는 부서: ';L.none.forEach(function(o,i){var piece=o+(i<L.none.length-1?', ':'');if(g.measureText(cur+piece).width>1000){NL.push(cur);cur=''}cur+=piece});NL.push(cur)}
+  var H=top+Math.max(R.length,1)*rh+80+NL.length*26;cv.width=W*s;cv.height=H*s;g.scale(s,s);
   function T(x,y,txt,sz,w,col,al){g.font=(w||400)+' '+sz+'px '+FF;g.fillStyle=col||'#17292b';g.textAlign=al||'left';g.textBaseline='middle';g.fillText(txt,x,y)}
   function fit(txt,max,sz,w){g.font=(w||400)+' '+sz+'px '+FF;if(g.measureText(txt).width<=max)return txt;while(txt.length>1&&g.measureText(txt+'…').width>max)txt=txt.slice(0,-1);return txt+'…'}
   function rr(x,y,w,h,r,col){g.fillStyle=col;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill()}
@@ -396,11 +397,11 @@ function progImage(){
     T(40,y,fit(r.o,230,21,700),21,700);rr(290,y-9,470,18,9,'#e9eeee');if(c.p)rr(290,y-9,Math.max(18,470*c.p/100),18,9,pgColor(c.p));
     T(850,y,c.p==null?'–':c.p+'%',22,700,'#17292b','right');
     T(872,y-10,'완료 '+c.done+'/'+c.T,16,400,'#17292b');
-    var z=[];if(c.fix)z.push('보완 '+c.fix);if(c.late)z.push('지남 '+c.late);if(c.ask)z.push('검수 '+c.ask);T(872,y+12,z.join(' · ')||'남은 보완·지남 없음',15,400,c.fix||c.late?'#ad1f1a':'#566a6c')});
+    var z=[];if(c.fix)z.push('보완 '+c.fix);if(c.late)z.push('지남 '+c.late);if(c.ask)z.push('검수 '+c.ask);if(c.wait)z.push('기한 전 '+c.wait);T(872,y+12,z.join(' · ')||'남은 보완·지남 없음',15,400,c.fix||c.late?'#ad1f1a':'#566a6c')});
   var fy=top+Math.max(R.length,1)*rh+28;
   [['#2e8b57','90% 이상'],['#d08a1a','60~89%'],['#c8453c','60% 미만']].forEach(function(k,i){rr(40+i*140,fy-7,14,14,3,k[0]);T(62+i*140,fy,k[1],15,400,'#566a6c')});
   T(470,fy,fit('진행률 = 기간 안에 기한이 온 회차 중 완료 (해당 없음·미확인 제외)',570,15),15,400,'#566a6c');
-  if(L.none.length)T(40,fy+36,fit('이 기간에 계산할 회차가 없는 부서: '+L.none.join(', '),1000,15),15,400,'#566a6c');
+  NL.forEach(function(x,i){T(40,fy+36+i*26,x,15,400,'#566a6c')});
   var url=cv.toDataURL('image/png'),name='진행현황-'+(B.dept?B.dept+'-':'')+B.today.replace(/-/g,'')+'.png',D=$('#dlg');
   D.className='wide';D.innerHTML='<div class="in"><h2 id="dt">밴드용 이미지</h2><p class="hint">부서 이름과 건수만 들어 있습니다. 저장 버튼이 안 되면 휴대폰은 이미지를 길게 눌러, 컴퓨터는 마우스 오른쪽 버튼으로 눌러 저장해 주세요.</p><img class="pimg" src="'+url+'" alt="'+esc(B.cfg.hospital+' 인증 서류 진행 현황 '+PG.from+'부터 '+PG.to+'까지')+'"><div class="acts" style="margin-top:12px"><a class="btn main" href="'+url+'" download="'+esc(name)+'">이미지 저장</a><button class="btn" type="button" data-close>닫기</button></div></div>';
   D.showModal();
