@@ -669,7 +669,7 @@ function start(boot) {
   $('test').hidden = !BOOT.test;
   if (BOOT.cancel) { $('paper').classList.add('void'); $('void').hidden = false; $('void').textContent = '취소된 보고서 (' + (BOOT.cancelAt ? BOOT.cancelAt + ' ' : '') + '취소, 사유: ' + BOOT.cancel + ')'; }
   if (BOOT.mode === 'view') { write(BOOT.data); finish(BOOT.data, BOOT.number, BOOT.rev, BOOT.at); msg(BOOT.cancel ? '취소된 보고서입니다. 보관용으로만 인쇄하세요.' : '인쇄한 뒤 ' + HAND + ', 작성자를 적고 서명해 결재를 받으세요.'); }
-  else { reset(); gate(); }
+  else { reset(); if (!BOOT.open) gate(); }   // BOOT.open: 비밀번호 없이 쓰는 병원
 })();
 </script>
 </body>
