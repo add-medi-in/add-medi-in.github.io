@@ -109,11 +109,24 @@ details ol{padding-left:18px;margin:6px 0 0}details li{margin-bottom:6px}
 .pv{margin-top:6px;font-size:14px;background:var(--soft);border-radius:6px;padding:8px 10px}.pv:empty{display:none}.pv p{margin:0 0 4px}.pv p:last-child{margin:0}.warn{color:var(--red)}
 .row2{display:flex;gap:6px;flex-wrap:wrap}.pts{display:flex;flex-wrap:wrap;gap:4px 14px}.pts label{display:flex;gap:5px;align-items:center;font-size:14px;white-space:nowrap;color:var(--ink)}.f .pts input{width:18px;flex:none;padding:0}.mx{overflow-x:auto;margin-top:12px}.mx table{min-width:100%}.mx th{font-size:13px;color:var(--sub);font-weight:400;text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.mx td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle}.mx td.p{font-weight:700;white-space:nowrap}.mx .st{font-size:13px;padding:3px 7px}dialog.wide{width:900px}.f .row2 select{width:auto;flex:1 1 180px}.f .row2 select[hidden]{display:none}
 @media(max-width:760px){.dv thead{display:none}.dv tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.dv td{border:0;padding:0}.dv td.wide{grid-column:1/3}}
+.pgs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}.pgs div{background:var(--soft);border-radius:6px;padding:9px 14px;min-width:128px}.pgs small{display:block;color:var(--sub);font-size:13px}.pgs b{font-size:21px;font-variant-numeric:tabular-nums}
+.pg{border-top:1px solid var(--line)}.pg details{border-bottom:1px solid var(--line)}
+.pg summary{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 56px minmax(0,250px);gap:12px;align-items:center;padding:10px 4px;cursor:pointer;list-style:none}
+.pg summary::-webkit-details-marker{display:none}.pg summary:hover{background:var(--soft)}
+.pg .nm{font-weight:700}.pg .nm:before{content:'▸ ';color:var(--sub);font-weight:400}.pg details[open] .nm:before{content:'▾ '}
+.pb{height:12px;background:var(--gray);border-radius:6px;overflow:hidden}.pb i{display:block;height:100%;border-radius:6px}
+.pc{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.pn{font-size:14px;color:var(--sub)}.pn .w{color:var(--red)}
+.pgl{padding:2px 4px 14px 18px}.pgl .list .d{width:130px}.pgl .list .s{width:130px}.pgl .more{color:var(--sub);font-size:14px;margin:6px 0 0}
+.pgk{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:13px;color:var(--sub)}.pgk i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.pg0{margin:10px 0 0;color:var(--sub);font-size:14px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}a.btn.main{color:#fff}
+.pimg{width:100%;border:1px solid var(--line);border-radius:6px;display:block;margin-top:10px}
+@media(max-width:760px){.pg summary{grid-template-columns:1fr auto;gap:6px 10px}.pg .pb{grid-column:1/3;grid-row:2}.pg .pn{grid-column:1/3}.pgl{padding-left:4px}}
 .mcat{display:none}
 @media(max-width:760px){.mcat{display:inline}header,nav,.tools,main{padding-left:14px;padding-right:14px}.notice{margin-left:14px;margin-right:14px}.me{margin-left:0;width:100%}nav button{padding:9px 8px}.tools input,.tools select{flex:1 1 130px;width:auto}
 .list thead{display:none}.list tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.list td{border:0;padding:0;width:auto!important}.list .c{grid-row:1/3}.list .m{grid-column:2;grid-row:1}.list .d{grid-column:2;grid-row:2}.list .s{grid-column:3;grid-row:1/3;align-self:center}.list .o,.list .g{display:none}
 .f{grid-template-columns:1fr;gap:4px}.f .lb,.f label{margin-top:8px}.f .top{padding-top:0}dialog form,dialog .in{padding:16px}}
-@media print{@page{size:A4 landscape;margin:9mm}@page one{size:A4 portrait;margin:18mm}
+@media print{@page{size:A4 landscape;margin:9mm}.pgl,.pg0 .btn{display:none!important}.pg summary{padding:5px 2px;grid-template-columns:52mm 1fr 16mm 70mm}.pg .nm:before,.pg details[open] .nm:before{content:none}.pb,.pb i,.pgs div,.pgk i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.pgs b{font-size:14pt}@page one{size:A4 portrait;margin:18mm}
 body.one #app,body.one #load{display:none!important}body.one #sheet{display:block;page:one;font-size:11pt}#sheet h1{font-size:17pt;margin:0 0 5mm}#sheet table{border-top:1.5pt solid #333}#sheet th,#sheet td{border-bottom:.6pt solid #999;padding:2.6mm 2mm;text-align:left;vertical-align:top}#sheet th{width:30mm;font-weight:400;color:#444}#sheet .big{white-space:pre-line;min-height:60mm}#sheet p{color:#444;font-size:9.5pt}
 .rv{break-before:page;margin:0}.rv.off{display:none}.rv h2{font-size:13pt}.ponly{display:inline;font-size:9pt;font-weight:400;color:#444}.rv .sub{font-size:8pt}.rv .n{color:inherit}.rv .list td,.rv .list th{padding:1.6mm 2mm;border-color:#999}.rv .t{width:62mm}.rv .w{width:26mm}.rv .by{width:36mm;font-size:8.5pt}.rv .name{font-weight:700}body{font-size:9pt}header,nav,.tools,.notice,#msg,dialog,.hint{display:none!important}main{padding:0}.phead{display:block;margin-bottom:6px}.phead h1{font-size:14pt}.phead p{margin:2px 0;color:#333}.year{overflow:visible}.year table{min-width:0}.year th{position:static;font-size:8pt;padding:3px 0}.year th.t{width:62mm}.year th.w{width:16mm}.year td{padding:1px;line-height:1.25}.year td.t,.year td.ad{padding:2px 6px}.year .st{min-height:0;padding:1px 0;font-size:7.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}.year .any{display:inline;font-size:6.5pt}.year .any+.st{width:auto}.year .sub{font-size:8pt}tr{break-inside:avoid}.year tr.cat{break-after:avoid}.legend .st{font-size:8pt;padding:1px 6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.year tr.cat td{-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:2px 6px}}
 </style>
@@ -122,7 +135,7 @@ body.one #app,body.one #load{display:none!important}body.one #sheet{display:bloc
 <div id="load" role="status">서류 목록을 불러오는 중입니다.</div>
 <div id="app" hidden>
   <header><h1 id="title"></h1><span class="badge">시험용</span><span class="me" id="me"></span></header>
-  <nav aria-label="화면"><button data-v="todo">할 일</button><button data-v="year">연간표</button><button data-v="adhoc">수시 서류</button><button data-v="docs" id="nvdocs">서류 목록</button><button data-v="dev" id="nvdev" hidden>부서·휴대폰</button></nav>
+  <nav aria-label="화면"><button data-v="todo">할 일</button><button data-v="year">연간표</button><button data-v="adhoc">수시 서류</button><button data-v="prog">진행 현황</button><button data-v="docs" id="nvdocs">서류 목록</button><button data-v="dev" id="nvdev" hidden>부서·휴대폰</button></nav>
   <div id="notice"></div>
   <div class="tools" id="tools"></div>
   <main id="main"></main>
@@ -212,6 +225,7 @@ function opt(list,cur,all){return '<option value="">'+all+'</option>'+list.map(f
 function tools(){
   if(V==='dev'){$('#tools').innerHTML='<span class="right"></span><button class="btn" id="re">새로고침</button>';$('#re').onclick=function(){devView()};return}
   if(V==='docs')return docTools();
+  if(V==='prog')return progTools();
   var on=B.docs.filter(function(d){return d.on}),ys=uniq(B.items.map(function(x){return x.year}).concat(F.year)).sort();
   $('#tools').innerHTML='<input type="search" id="q" placeholder="서류명, 기준번호 찾기" aria-label="서류 찾기" value="'+esc(F.q)+'">'+
    '<select id="fc" aria-label="대분류">'+opt(uniq(on.filter(function(d){return !F.owner||d.owner===F.owner||d.helper===F.owner}).map(function(d){return d.cat})),F.cat,'대분류 전체')+'</select>'+
@@ -226,7 +240,7 @@ function tools(){
   if($('#print'))$('#print').onclick=function(){window.print()};
   $('#re').onclick=function(){var b=this;b.disabled=true;load().then(function(){say('새로 불러왔습니다.')}).catch(function(e){say(e.message);b.disabled=false})};
 }
-function body(){if(V==='dev')return devView();if(V==='docs')return docsView();$('#main').innerHTML=V==='todo'?todo():V==='year'?year():adhoc();if(V==='todo')bar()}
+function body(){if(V==='dev')return devView();if(V==='docs')return docsView();if(V==='prog'){$('#main').innerHTML=prog();return progBind()}$('#main').innerHTML=V==='todo'?todo():V==='year'?year():adhoc();if(V==='todo')bar()}
 
 function table(rows,check){
   return '<table class="list"><thead><tr>'+(check?'<th class="c"><span class="sub">선택</span></th>':'')+'<th>서류</th><th class="g">대분류</th><th class="d">기한</th><th class="o">담당</th><th class="s">상태</th></tr></thead><tbody>'+rows.map(function(x){var d=doc(x.docId);
@@ -292,6 +306,105 @@ function printOne(x){
   document.body.classList.add('one');window.print()}
 window.addEventListener('afterprint',function(){document.body.classList.remove('one')});
 var SHORT={'시작 전':'예정','작성 중':'작성','검수 요청':'검수','보완 필요':'보완','완료':'완료','해당 없음':'제외','미확인':'미확인'};
+
+/* ───────── 진행 현황: 부서별 진행률 ───────── */
+var PG={from:'',to:'',sort:'low',open:{},last:null};
+function p2(n){return ('0'+n).slice(-2)}
+function mEnd(y,m){return y+'-'+p2(m)+'-'+p2(new Date(Date.UTC(y,m,0)).getUTCDate())}
+function pgInit(){if(!PG.from){PG.from=B.today.slice(0,4)+'-01-01';PG.to=B.today}}
+function pgPreset(k){var t=B.today,y=+t.slice(0,4),m=+t.slice(5,7),q=Math.floor((m-1)/3)*3+1;
+  if(k==='ytd'){PG.from=y+'-01-01';PG.to=t}else if(k==='year'){PG.from=y+'-01-01';PG.to=y+'-12-31'}
+  else if(k==='lastm'){PG.from=y+'-01-01';PG.to=m===1?(y-1)+'-12-31':mEnd(y,m-1);if(m===1)PG.from=(y-1)+'-01-01'}
+  else if(k==='q'){PG.from=y+'-'+p2(q)+'-01';PG.to=mEnd(y,q+2)}}
+/** 기간 안에 기한이 오는 회차를 모읍니다. 월별 확인 서류는 달마다 한 번(그 달 말일이 기한)으로 셉니다. */
+function pgUnits(){
+  var f=PG.from,t=PG.to,st=B.cfg.start||'',u=[];
+  B.items.forEach(function(x){if(x.check||!x.due||x.due<f||x.due>t)return;var d=doc(x.docId);if(!d||!d.on)return;
+    u.push({docId:x.docId,owner:x.owner||d.owner,due:x.due,view:x.view,late:x.late,label:what(x),key:x.key,chk:''})});
+  var Y=+t.slice(0,4),M=+t.slice(5,7);
+  B.docs.forEach(function(d){if(!d.on||!d.check)return;var ps=d.parts||[],ws=ps.length?ps:[''],y=+f.slice(0,4),m=+f.slice(5,7);
+    while(y*100+m<=Y*100+M){var e=mEnd(y,m);
+      if(e>=f&&e<=t)ws.forEach(function(w){var k=d.id+'|'+y+'|'+m+'월'+(w&&w!==d.owner?'|'+w:''),x=item(k),v=x?x.view:(st&&e<st?'미확인':'시작 전');
+        u.push({docId:d.id,owner:w||d.owner,due:e,view:v,late:!x&&v==='시작 전'&&e<B.today,label:y+'년 '+m+'월 확인'+(w&&w!==B.dept?' · '+w:''),key:x?x.key:'',chk:d.id+'|'+w})});
+      m++;if(m>12){m=1;y++}}});
+  if(B.dept)u=u.filter(function(z){return z.owner===B.dept||doc(z.docId).helper===B.dept});
+  return u;
+}
+function pgCount(a){var c={all:a.length,done:0,fix:0,late:0,ask:0,work:0,wait:0,na:0,un:0};
+  a.forEach(function(z){if(z.view==='해당 없음')c.na++;else if(z.view==='미확인')c.un++;else if(z.view==='완료')c.done++;else{if(z.view==='보완 필요')c.fix++;if(z.view==='검수 요청')c.ask++;if(z.view==='작성 중')c.work++;if(z.late)c.late++;else if(z.due>B.today)c.wait++}});
+  c.T=c.all-c.na-c.un;c.p=c.T?Math.floor(c.done*100/c.T):null;return c}
+function pgRows(){
+  var u=pgUnits(),g={},ord=[];
+  u.forEach(function(z){var o=z.owner;if(B.dept&&o!==B.dept)o=o+' (챙기는 서류)';if(!g[o]){g[o]=[];ord.push(o)}g[o].push(z)});
+  var R=ord.map(function(o){return {o:o,a:g[o],c:pgCount(g[o])}}).filter(function(r){return r.c.T>0});
+  var base=B.cfg.owners||[],ix=function(o){var i=base.indexOf(o.replace(' (챙기는 서류)',''));return i<0?999:i};
+  R.sort(function(a,b){var pa=a.c.p==null?-1:a.c.p,pb=b.c.p==null?-1:b.c.p;
+    if(PG.sort==='name')return ix(a.o)-ix(b.o);
+    if(a.c.p==null||b.c.p==null)return (a.c.p==null)-(b.c.p==null)||ix(a.o)-ix(b.o);
+    return (PG.sort==='high'?pb-pa:pa-pb)||ix(a.o)-ix(b.o)});
+  var none=B.dept?[]:base.filter(function(o){return !R.some(function(r){return r.o===o&&r.c.T>0})});
+  var tot=pgCount(u);PG.last={R:R,tot:tot,none:none};return PG.last}
+function pgColor(p){return p==null?'#c3cfd0':p>=90?'#2e8b57':p>=60?'#d08a1a':'#c8453c'}
+function pgNums(c){var a=['완료 '+c.done+'/'+c.T];if(c.fix)a.push('<span class="w">보완 '+c.fix+'</span>');if(c.late)a.push('<span class="w">지남 '+c.late+'</span>');if(c.ask)a.push('검수 '+c.ask);if(c.wait)a.push('기한 전 '+c.wait);return a.join(' · ')}
+function pgList(r){
+  var a=r.a.filter(function(z){return z.view!=='완료'&&z.view!=='해당 없음'&&z.view!=='미확인'}).sort(function(p,q){return (q.late-p.late)||(p.due<q.due?-1:p.due>q.due?1:0)});
+  if(!a.length)return '<p class="empty">남은 서류가 없습니다.</p>';
+  var n=a.length,cut=a.slice(0,150);
+  return '<table class="list"><thead><tr><th>서류</th><th class="d">기한</th><th class="s">상태</th></tr></thead><tbody>'+cut.map(function(z){var d=doc(z.docId),m=MARK[z.view]||MARK['시작 전'],att=z.key?'data-open="'+esc(z.key)+'"':'data-chk="'+esc(z.chk)+'"';
+    return '<tr class="'+(z.late?'late':'')+'"><td class="m"><button class="name" '+att+'>'+esc(d.name)+'</button> <span class="sub">'+esc(z.label)+'</span></td><td class="d">'+z.due+'</td><td class="s"><span class="st '+(z.late?'kL':m[1])+'"><b aria-hidden="true">'+(z.late&&z.view==='시작 전'?'○':m[0])+'</b>'+esc(z.view==='시작 전'?(z.late?(z.key?'기한 지남':'확인 안 함'):'시작 전'):z.view+(z.late?' · 지남':''))+'</span></td></tr>'}).join('')+'</tbody></table>'+(n>cut.length?'<p class="more">외 '+(n-cut.length)+'건은 할 일·연간표에서 확인해 주세요.</p>':'')}
+function progTools(){
+  pgInit();
+  $('#tools').innerHTML='<label>기간 <input type="date" id="pf" value="'+PG.from+'" aria-label="시작일" style="width:auto"></label><span>~</span><input type="date" id="pt" value="'+PG.to+'" aria-label="종료일" style="width:auto">'+
+   '<select id="pp" aria-label="빠른 기간"><option value="">빠른 기간</option><option value="ytd">올해 1월 1일 ~ 오늘</option><option value="lastm">지난달 말까지</option><option value="q">이번 분기</option><option value="year">올해 전체</option></select>'+
+   (B.dept?'':'<select id="ps" aria-label="정렬"><option value="low"'+(PG.sort==='low'?' selected':'')+'>진행률 낮은 순</option><option value="high"'+(PG.sort==='high'?' selected':'')+'>진행률 높은 순</option><option value="name"'+(PG.sort==='name'?' selected':'')+'>부서 순</option></select>')+
+   '<span class="right"></span><button class="btn" id="pimg">밴드용 이미지</button><button class="btn" id="pprint">인쇄</button><button class="btn" id="re">새로고침</button>';
+  function set(){var f=$('#pf').value,t=$('#pt').value;if(!f||!t)return say('시작일과 종료일을 모두 골라 주세요.');if(f>t)return say('시작일이 종료일보다 늦습니다.');PG.from=f;PG.to=t;body()}
+  $('#pf').onchange=set;$('#pt').onchange=set;
+  $('#pp').onchange=function(){if(!this.value)return;pgPreset(this.value);this.value='';$('#pf').value=PG.from;$('#pt').value=PG.to;body()};
+  if($('#ps'))$('#ps').onchange=function(){PG.sort=this.value;body()};
+  $('#pimg').onclick=function(){progImage()};
+  $('#pprint').onclick=function(){window.print()};
+  $('#re').onclick=function(){var b=this;b.disabled=true;load().then(function(){say('새로 불러왔습니다.')}).catch(function(e){say(e.message);b.disabled=false})};
+}
+function prog(){
+  pgInit();var L=pgRows(),R=L.R,t=L.tot,ttl=B.cfg.hospital+(B.dept?' '+B.dept:'')+' 인증 서류 진행 현황';
+  var H='<div class="phead"><h1>'+esc(ttl)+'</h1><p>기간 '+PG.from+' ~ '+PG.to+' · 출력일 '+B.today+'</p></div>'+
+   '<p class="hint">기간 안에 기한이 오는 회차 중 완료한 비율입니다. 매일·매주 기록지처럼 달마다 확인하는 서류는 한 달을 한 번으로 세고 그 달 말일을 기한으로 봅니다. 해당 없음과 미확인(현황판 사용 시작일 '+esc(B.cfg.start||'')+' 전)은 빼고 셉니다.'+(B.dept?'':' 부서를 누르면 남은 서류가 보입니다.')+'</p>'+
+   '<div class="pgs"><div><small>'+(B.dept?'우리 부서 진행률':'전체 진행률')+'</small><b>'+(t.p==null?'–':t.p+'%')+'</b></div><div><small>완료 / 대상</small><b>'+t.done+' / '+t.T+'</b></div><div><small>남은 보완</small><b>'+t.fix+'건</b></div><div><small>기한 지남</small><b>'+t.late+'건</b></div>'+(t.ask?'<div><small>검수 요청</small><b>'+t.ask+'건</b></div>':'')+'</div>';
+  if(!R.length)return H+'<p class="empty">이 기간에 계산할 회차가 없습니다.'+(t.un?' 미확인 '+t.un+'건은 계산에서 뺐습니다.':'')+'</p>';
+  H+='<div class="pg">'+R.map(function(r){var c=r.c,op=PG.open[r.o]!=null?PG.open[r.o]:!!B.dept;
+    return '<details data-pg="'+esc(r.o)+'"'+(op?' open':'')+'><summary><span class="nm">'+esc(r.o)+'</span><span class="pb" role="img" aria-label="'+esc(r.o)+' 진행률 '+(c.p==null?'계산할 회차 없음':c.p+'%')+'"><i style="width:'+(c.p||0)+'%;background:'+pgColor(c.p)+'"></i></span><span class="pc">'+(c.p==null?'–':c.p+'%')+'</span><span class="pn">'+(c.T?pgNums(c):'미확인 '+c.un+'건만 있음')+'</span></summary><div class="pgl">'+pgList(r)+'</div></details>'}).join('')+'</div>'+
+   '<div class="pgk"><span><i style="background:#2e8b57"></i>90% 이상</span><span><i style="background:#d08a1a"></i>60~89%</span><span><i style="background:#c8453c"></i>60% 미만</span>'+(t.un?'<span>미확인 '+t.un+'건은 계산에서 뺐습니다.</span>':'')+'</div>'+
+   (L.none.length?'<p class="pg0">이 기간에 계산할 회차가 없는 부서: '+esc(L.none.join(', '))+'</p>':'');
+  return H}
+function progBind(){$$('.pg details').forEach(function(d){d.addEventListener('toggle',function(){PG.open[d.dataset.pg]=d.open})})}
+/** 밴드에 올릴 사진 한 장(PNG) */
+function progImage(){
+  var L=PG.last||pgRows(),R=L.R,t=L.tot,W=1080,rh=58,top=250,H=top+Math.max(R.length,1)*rh+(L.none.length?110:80),s=2,cv=document.createElement('canvas');
+  cv.width=W*s;cv.height=H*s;var g=cv.getContext('2d');g.scale(s,s);
+  var FF='"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif';
+  function T(x,y,txt,sz,w,col,al){g.font=(w||400)+' '+sz+'px '+FF;g.fillStyle=col||'#17292b';g.textAlign=al||'left';g.textBaseline='middle';g.fillText(txt,x,y)}
+  function fit(txt,max,sz,w){g.font=(w||400)+' '+sz+'px '+FF;if(g.measureText(txt).width<=max)return txt;while(txt.length>1&&g.measureText(txt+'…').width>max)txt=txt.slice(0,-1);return txt+'…'}
+  function rr(x,y,w,h,r,col){g.fillStyle=col;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fill()}
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  T(40,52,fit(B.cfg.hospital+(B.dept?' '+B.dept:'')+' 인증 서류 진행 현황',1000,30,700),30,700);
+  T(40,92,'기간 '+PG.from+' ~ '+PG.to+'  ·  출력일 '+B.today,18,400,'#566a6c');
+  var tiles=[[B.dept?'우리 부서 진행률':'전체 진행률',t.p==null?'–':t.p+'%'],['완료 / 대상',t.done+' / '+t.T],['남은 보완',t.fix+'건'],['기한 지남',t.late+'건']];
+  tiles.forEach(function(x,i){var X=40+i*252;rr(X,120,236,92,10,'#f1f6f6');T(X+18,148,x[0],16,400,'#566a6c');T(X+18,184,x[1],28,700)});
+  if(!R.length)T(40,top+20,'이 기간에 계산할 회차가 없습니다.',20,400,'#566a6c');
+  R.forEach(function(r,i){var y=top+i*rh+rh/2,c=r.c;if(i)g.fillStyle='#d5dfdf',g.fillRect(40,y-rh/2,W-80,1);
+    T(40,y,fit(r.o,230,21,700),21,700);rr(290,y-9,470,18,9,'#e9eeee');if(c.p)rr(290,y-9,Math.max(18,470*c.p/100),18,9,pgColor(c.p));
+    T(850,y,c.p==null?'–':c.p+'%',22,700,'#17292b','right');
+    T(872,y-10,'완료 '+c.done+'/'+c.T,16,400,'#17292b');
+    var z=[];if(c.fix)z.push('보완 '+c.fix);if(c.late)z.push('지남 '+c.late);if(c.ask)z.push('검수 '+c.ask);T(872,y+12,z.join(' · ')||'남은 보완·지남 없음',15,400,c.fix||c.late?'#ad1f1a':'#566a6c')});
+  var fy=top+Math.max(R.length,1)*rh+28;
+  [['#2e8b57','90% 이상'],['#d08a1a','60~89%'],['#c8453c','60% 미만']].forEach(function(k,i){rr(40+i*140,fy-7,14,14,3,k[0]);T(62+i*140,fy,k[1],15,400,'#566a6c')});
+  T(470,fy,fit('진행률 = 기간 안에 기한이 온 회차 중 완료 (해당 없음·미확인 제외)',570,15),15,400,'#566a6c');
+  if(L.none.length)T(40,fy+36,fit('이 기간에 계산할 회차가 없는 부서: '+L.none.join(', '),1000,15),15,400,'#566a6c');
+  var url=cv.toDataURL('image/png'),name='진행현황-'+(B.dept?B.dept+'-':'')+B.today.replace(/-/g,'')+'.png',D=$('#dlg');
+  D.className='wide';D.innerHTML='<div class="in"><h2 id="dt">밴드용 이미지</h2><p class="hint">부서 이름과 건수만 들어 있습니다. 저장 버튼이 안 되면 휴대폰은 이미지를 길게 눌러, 컴퓨터는 마우스 오른쪽 버튼으로 눌러 저장해 주세요.</p><img class="pimg" src="'+url+'" alt="'+esc(B.cfg.hospital+' 인증 서류 진행 현황 '+PG.from+'부터 '+PG.to+'까지')+'"><div class="acts" style="margin-top:12px"><a class="btn main" href="'+url+'" download="'+esc(name)+'">이미지 저장</a><button class="btn" type="button" data-close>닫기</button></div></div>';
+  D.showModal();
+}
 
 function adhoc(){
   var ds=B.docs.filter(function(d){return d.on&&d.adhoc&&docIn(d)});
